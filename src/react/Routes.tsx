@@ -1,7 +1,7 @@
-import { AppContainer, EmptyState, ErrorPage401, Icon, Loader, Sidebar } from '@scality/core-ui';
+import { AppContainer, EmptyState, ErrorPage401, Icon, Loader, Routes, Sidebar } from '@scality/core-ui';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { type JSX, useCallback, useState } from 'react';
-import { matchPath, Navigate, Route, Routes, useLocation } from 'react-router';
+import { matchPath, Navigate, Route, useLocation } from 'react-router';
 import { useAuthLoading } from './AuthLoadingProvider';
 import AccountContent from './account/AccountContent';
 import AccountCreate from './account/AccountCreate';

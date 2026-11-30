@@ -3,6 +3,7 @@ import {
   Banner,
   FormattedDateTime,
   Icon,
+  Routes,
   Stack,
   spacing,
   Text,
@@ -15,7 +16,7 @@ import { Box, Button, CopyButton, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from 'react-query';
-import { Route, Routes, useLocation, useParams } from 'react-router';
+import { Route, useLocation, useParams } from 'react-router';
 import type { Column } from 'react-table';
 import { useTheme } from 'styled-components';
 import { useCurrentAccount } from '../DataServiceRoleProvider';

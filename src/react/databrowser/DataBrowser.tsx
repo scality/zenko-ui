@@ -1,7 +1,8 @@
+import { Routes } from '@scality/core-ui';
 import { Box } from '@scality/core-ui/dist/next';
 import { type Bucket, type ColumnConfig, DataBrowserUI } from '@scality/data-browser-library';
 import { useCallback, useMemo } from 'react';
-import { Route, Routes, useLocation, useParams } from 'react-router';
+import { Route, useLocation, useParams } from 'react-router';
 import { XDM_FEATURE } from '../../js/config';
 import { StartISVConnectorButton } from '../ISV/components/StartISVConnectorButton';
 import { StartCRRConfigurationButton } from '../locations/CRRSetupWizard/StartCRRConfigurationButton';
