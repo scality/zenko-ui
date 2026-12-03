@@ -22,8 +22,16 @@ const BannerMessageList = styled.ul`
   }
 `;
 
+// Lowercase DNS name (RFC 1123 labels), as accepted by both the management API and
+// the zenko-operator. A hostname the operator rejects stalls the whole Data Services
+// deployment and gets no certificate.
+const HOSTNAME_PATTERN = /^[a-z0-9]([-a-z0-9]*[a-z0-9])?(\.[a-z0-9]([-a-z0-9]*[a-z0-9])?)*$/;
+
 const schema = Joi.object({
-  hostname: Joi.string().label('Hostname').required().min(3),
+  hostname: Joi.string().label('Hostname').required().min(3).max(253).pattern(HOSTNAME_PATTERN).messages({
+    'string.pattern.base':
+      '"Hostname" must be a valid DNS name: lowercase letters, digits, "-" and "." only, starting and ending with a letter or digit',
+  }),
   locationName: Joi.string().required(),
 });
 
@@ -58,12 +66,25 @@ function EndpointCreate() {
 
   const { artescaPlusVeeamDefaultOrOpenMode, artescaPlusVeeamDefaultOrOpenModeStatus } = useArtescaPlusVeeamMode();
 
+  // Hostnames are case-insensitive (RFC 4343) and S3 endpoints must be lowercase:
+  // convert as the user types so the field always shows the value that is saved.
+  const hostnameField = register('hostname');
+  const onHostnameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const { selectionStart, selectionEnd, value } = event.target;
+    const lowercased = value.toLowerCase();
+    if (lowercased !== value) {
+      event.target.value = lowercased;
+      event.target.setSelectionRange(selectionStart, selectionEnd);
+    }
+    return hostnameField.onChange(event);
+  };
+
   const onSubmit = ({ hostname, locationName }: { hostname: string; locationName: string }) => {
     setReferenceVersion({
       onRefTaken: () => {
         createEndpointMutation.mutate(
           {
-            hostname,
+            hostname: hostname.toLowerCase(),
             locationName,
             instanceId,
           },
@@ -157,13 +178,16 @@ function EndpointCreate() {
           label="Hostname (endpoint)"
           labelHelpTooltip="Cannot be modified after creation."
           direction="vertical"
+          help="Must be lowercase. Uppercase letters are converted as you type."
+          helpErrorPosition="bottom"
           error={errors.hostname?.message ?? ''}
           required
           content={
             <Input
               type="text"
               id="hostname"
-              {...register('hostname')}
+              {...hostnameField}
+              onChange={onHostnameChange}
               placeholder="s3.example.com"
               autoFocus
               autoComplete="off"
