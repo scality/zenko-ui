@@ -100,7 +100,7 @@ export const VeeamCapacityModalInternal = ({
           type="button"
           variant="outline"
           label="Edit"
-          aria-label="Edit max capacity"
+          aria-label="Edit repository capacity"
           icon={status === 'loading' ? <Loader size="larger" /> : <Icon name="Pencil" />}
           onClick={() => setIsCapacityModalOpen(true)}
           disabled={status === 'loading'}
@@ -108,7 +108,7 @@ export const VeeamCapacityModalInternal = ({
         <Modal
           close={() => setIsCapacityModalOpen(false)}
           isOpen={isCapacityModalOpen}
-          title="Edit max repository capacity"
+          title="Edit repository capacity"
           footer={
             <Wrap>
               <p></p>
@@ -118,7 +118,7 @@ export const VeeamCapacityModalInternal = ({
                   form="capacity-form"
                   type="submit"
                   variant="primary"
-                  aria-label="Update max capacity"
+                  aria-label="Update repository capacity"
                   onClick={handleSubmit(onSubmit)}
                   label="Confirm"
                   disabled={!isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit'))}

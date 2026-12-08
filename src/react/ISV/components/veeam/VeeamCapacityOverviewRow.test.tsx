@@ -58,7 +58,7 @@ describe('VeeamCapacityOverviewRow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Max repository Capacity')).toBeInTheDocument();
+      expect(screen.getByText('Repository capacity')).toBeInTheDocument();
     });
 
     await waitFor(() => {
@@ -93,7 +93,7 @@ describe('VeeamCapacityOverviewRow', () => {
     render(<VeeamCapacityOverviewRow bucketName={bucketName} />, {
       wrapper: NewWrapper(),
     });
-    expect(screen.queryByText('Max repository Capacity')).not.toBeInTheDocument();
+    expect(screen.queryByText('Repository capacity')).not.toBeInTheDocument();
   });
 
   it('should display loading state', async () => {
@@ -125,10 +125,10 @@ describe('VeeamCapacityOverviewRow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Max repository Capacity')).toBeInTheDocument();
+      expect(screen.getByText('Repository capacity')).toBeInTheDocument();
     });
 
-    const row = screen.getByText('Max repository Capacity').parentElement as HTMLElement;
+    const row = screen.getByText('Repository capacity').parentElement as HTMLElement;
     expect(row.querySelector('svg')).toBeInTheDocument();
   });
 
@@ -162,7 +162,7 @@ describe('VeeamCapacityOverviewRow', () => {
     });
 
     await waitFor(() => {
-      expect(screen.getByText('Max repository Capacity')).toBeInTheDocument();
+      expect(screen.getByText('Repository capacity')).toBeInTheDocument();
     });
 
     await waitFor(() => {
