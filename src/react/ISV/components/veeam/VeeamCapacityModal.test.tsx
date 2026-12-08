@@ -10,11 +10,11 @@ const bucketName = 'test-bucket';
 
 describe('VeeamCapacityModal', () => {
   const selectors = {
-    modalTitle: () => screen.getByText('Edit max repository capacity'),
-    editBtn: () => screen.getByLabelText('Edit max capacity'),
+    modalTitle: () => screen.getByText('Edit repository capacity'),
+    editBtn: () => screen.getByLabelText('Edit repository capacity'),
     cancelBtn: () => screen.getByText('Cancel'),
-    editModalBtn: () => screen.getByLabelText('Update max capacity'),
-    capacityInput: () => screen.getByRole('spinbutton', { name: /Max Veeam Repository Capacity/ }),
+    editModalBtn: () => screen.getByLabelText('Update repository capacity'),
+    capacityInput: () => screen.getByRole('spinbutton', { name: /Repository capacity/ }),
   };
 
   beforeEach(() => {
