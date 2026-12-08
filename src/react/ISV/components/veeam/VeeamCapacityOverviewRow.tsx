@@ -76,7 +76,7 @@ const VeeamCapacityContent = ({ bucketName }: { bucketName: string }) => {
 
   return (
     <T.Row>
-      <T.Key> Max repository Capacity </T.Key>
+      <T.Key> Repository capacity </T.Key>
       <T.GroupValues>
         {isLoading ? 'Loading...' : isError ? 'Error' : <PrettyBytes bytes={capacity} decimals={2} />}
         {!isLoading && !isError && (
