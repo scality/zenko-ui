@@ -56,7 +56,7 @@ export const VeeamCapacityFormSection = ({ autoFocusEnabled }: { autoFocusEnable
     <FormSection forceLabelWidth={300}>
       <FormGroup
         id="capacity"
-        label="Max Veeam Repository Capacity"
+        label="Repository capacity"
         error={errors.capacity?.message?.toString() ?? ''}
         helpErrorPosition="bottom"
         labelHelpTooltip={<VeeamCapacityTooltip />}

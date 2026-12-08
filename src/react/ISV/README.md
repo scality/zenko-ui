@@ -594,7 +594,7 @@ export const VeeamVBRPlatform = definePlatform({
       tooltip: <AccountTooltip platform="Veeam" />,
     },
     capacity: {
-      label: 'Repository Capacity',
+      label: 'Repository capacity',
       tooltip: <CapacityTooltip />,
     },
   },

@@ -103,7 +103,7 @@ export const VeeamVBRPlatform = definePlatform({
       tooltip: <BucketNameTooltip platform="Veeam" />,
     },
     capacity: {
-      label: 'Repository Capacity',
+      label: 'Repository capacity',
       placeholder: 'Enter capacity',
       tooltip: <CapacityTooltip />,
     },

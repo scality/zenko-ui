@@ -73,7 +73,7 @@ export const CapacityFormSection = ({ autoFocusEnabled, index }: { autoFocusEnab
   return (
     <FormGroup
       id={`buckets.${index}.capacity`}
-      label="Max Veeam Repository Capacity"
+      label="Repository capacity"
       error={errors.buckets?.[index]?.capacity?.message?.toString() ?? ''}
       helpErrorPosition="bottom"
       labelHelpTooltip={<CapacityTooltip />}
