@@ -79,35 +79,31 @@ export const KastenImmutableBackupTooltip = () => (
 );
 
 /**
- * Capacity tooltip for Veeam VBR (used in bucket array field overrides)
+ * Repository capacity tooltip shared by the Veeam assistant and the edit capacity modal
  */
 export const CapacityTooltip = () => (
   <ul>
     <ListItem>
-      Set your ARTESCA storage capacity limit to be monitored by Veeam (via Smart Object Storage API).
+      This capacity is reported to Veeam through the Smart Object Storage API (SOSAPI). Veeam uses it to show the free
+      space of the repository.
     </ListItem>
     <ListItem>
-      Keep in mind, going over this limit has no effect on ARTESCA itself, but it does trigger a warning in the Veeam UI
-      and can potentially stop backup activities.
-    </ListItem>
-  </ul>
-);
-
-/**
- * Capacity tooltip with 80% prefill note (used in VeeamCapacityFormSection)
- */
-export const VeeamCapacityTooltip = () => (
-  <ul>
-    <ListItem>
-      Set your ARTESCA storage capacity limit to be monitored by Veeam (via Smart Object Storage API).
+      This capacity is not a quota. ARTESCA keeps accepting data and Veeam keeps running jobs once it is reached. Veeam
+      warns when free space drops below its notification threshold (10% by default).
     </ListItem>
     <ListItem>
-      Keep in mind, going over this limit has no effect on ARTESCA itself, but it does trigger a warning in the Veeam UI
-      and can potentially stop backup activities.
+      {
+        'On ARTESCA+, when the assistant creates the Veeam repository, Veeam "Limit object storage consumption" is also set to this value, rounded up to the next whole TB or PB. Once this limit is reached, Veeam lets running jobs finish and does not start new ones.'
+      }
     </ListItem>
     <ListItem>Prefilled at 80% of the ARTESCA platform's capacity (recommended).</ListItem>
   </ul>
 );
+
+/**
+ * Alias of CapacityTooltip (used in VeeamCapacityFormSection)
+ */
+export const VeeamCapacityTooltip = CapacityTooltip;
 
 /**
  * Application selector tooltip for Veeam VBO
@@ -116,7 +112,7 @@ export const ApplicationTooltip = () => (
   <ul>
     <ListItem>Choose the Veeam application you're setting up.</ListItem>
     <ListItem>
-      Features such as Immutable Backup and Max Repository Capacity (that provides notification via Smart Object Storage
+      Features such as Immutable Backup and Repository capacity (that provides notification via Smart Object Storage
       API) are only supported in Veeam Backup and Replication, and not in Veeam Backup for Microsoft 365.
     </ListItem>
   </ul>

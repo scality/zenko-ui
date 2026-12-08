@@ -12,11 +12,11 @@ const bucketName = 'test-bucket';
 
 describe('VeeamCapacityModal', () => {
   const selectors = {
-    modalTitle: () => screen.getByText('Edit max repository capacity'),
-    editBtn: () => screen.getByLabelText('Edit max capacity'),
+    modalTitle: () => screen.getByText('Edit repository capacity'),
+    editBtn: () => screen.getByLabelText('Edit repository capacity'),
     cancelBtn: () => screen.getByText('Cancel'),
-    editModalBtn: () => screen.getByLabelText('Update max capacity'),
-    capacityInput: () => screen.getByRole('spinbutton', { name: /Max Capacity/ }),
+    editModalBtn: () => screen.getByLabelText('Update repository capacity'),
+    capacityInput: () => screen.getByRole('spinbutton', { name: /Repository capacity/ }),
   };
 
   beforeEach(() => {
@@ -222,13 +222,13 @@ describe('VeeamCapacityModal global error toast', () => {
       wrapper: WrapperWithGlobalErrorToast,
     });
 
-    fireEvent.click(screen.getByLabelText('Edit max capacity'));
-    fireEvent.change(screen.getByRole('spinbutton', { name: /Max Capacity/ }), { target: { value: '200' } });
+    fireEvent.click(screen.getByLabelText('Edit repository capacity'));
+    fireEvent.change(screen.getByRole('spinbutton', { name: /Repository capacity/ }), { target: { value: '200' } });
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Update max capacity')).toBeEnabled();
+      expect(screen.getByLabelText('Update repository capacity')).toBeEnabled();
     });
-    fireEvent.click(screen.getByLabelText('Update max capacity'));
+    fireEvent.click(screen.getByLabelText('Update repository capacity'));
 
     await waitFor(() => {
       expect(screen.getByText('Failed to update repository capacity: Access Denied')).toBeInTheDocument();

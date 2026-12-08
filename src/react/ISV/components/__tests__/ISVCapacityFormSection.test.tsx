@@ -66,7 +66,7 @@ describe('CapacityFormSection', () => {
       </Wrapper>,
     );
 
-    expect(screen.getByText('Max Veeam Repository Capacity')).toBeInTheDocument();
+    expect(screen.getByText('Repository capacity')).toBeInTheDocument();
 
     const capacityInput = screen.getByRole('spinbutton');
     expect(capacityInput).toBeInTheDocument();
@@ -161,7 +161,7 @@ describe('CapacityFormWithXcore', () => {
       </Wrapper>,
     );
 
-    expect(screen.getByText('Max Veeam Repository Capacity')).toBeInTheDocument();
+    expect(screen.getByText('Repository capacity')).toBeInTheDocument();
   });
 
   it('handles error state correctly', () => {
@@ -178,7 +178,7 @@ describe('CapacityFormWithXcore', () => {
       </Wrapper>,
     );
 
-    expect(screen.getByText('Max Veeam Repository Capacity')).toBeInTheDocument();
+    expect(screen.getByText('Repository capacity')).toBeInTheDocument();
   });
 
   it('does not set form values when capacity status is not success', async () => {

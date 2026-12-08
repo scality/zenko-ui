@@ -75,7 +75,7 @@ const VeeamCapacityContent = ({ bucketName }: { bucketName: string }) => {
 
   return (
     <BucketOverviewField
-      label="Max repository Capacity"
+      label="Repository capacity"
       loading={isLoading}
       error={isError}
       actions={
