@@ -4,7 +4,7 @@ import Table, * as T from '../../ui-elements/Table';
 import { StatusBox } from '../../ui-elements/status';
 import { Button } from '@scality/core-ui/dist/next';
 import { type CSSProperties, useCallback, memo, useMemo, useState } from 'react';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTheme } from 'styled-components';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { ISVStepsIndexes, ISV_STEPS } from './ISVSteps';

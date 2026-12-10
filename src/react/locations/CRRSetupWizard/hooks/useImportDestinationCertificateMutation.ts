@@ -1,5 +1,5 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useAddCertificateToZenkoConfigurationMutation, useWaitForZenkoDeployment } from '../../../../js/mutations';
 import { getZenkoCRQuery } from '../../../queries';
 import type { ZenkoCR } from '../../../truststore/Truststore';

@@ -1,5 +1,5 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
-import { useMutation, useQuery } from 'react-query';
 import { STORAGE_ACCOUNT_OWNER_ROLE, STORAGE_MANAGER_ROLE, useAuthGroups } from '../../../utils/hooks';
 import type { IAccessibleAccounts } from '../../adapters/accessible-accounts/IAccessibleAccounts';
 import type { ILocationsEndpointsAdapter } from '../../adapters/accounts-locations/ILocationsEndpointsBundledAdapter';

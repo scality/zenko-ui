@@ -1,6 +1,6 @@
 import { useGetBucketVersioning, useSetBucketVersioning } from '@scality/data-browser-library';
+import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { useMutation } from 'react-query';
 
 type Options = { bucketName: string; checkFirst: boolean };
 

@@ -1,6 +1,6 @@
 import { useShellHooks } from '@scality/module-federation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { SetupFailedError, startSetup } from '../api/crrConfiguratorClient';
 import type { SetupEvent, SetupResult, StartSetupBody } from '../api/types';
 

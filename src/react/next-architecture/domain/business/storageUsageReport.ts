@@ -1,4 +1,4 @@
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import type { IMetricsAdapter } from '../../adapters/metrics/IMetricsAdapter';
 import type { LatestUsedCapacity, StorageUsageReport } from '../entities/metrics';
 

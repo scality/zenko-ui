@@ -14,9 +14,9 @@ import { buildZenkoContext, type ToolContext } from './types';
  *   - The data-browser navigation tools, via createZenkoS3Tools. The S3 operation
  *     tools are not exposed.
  *
- * Cache-sync: shell-ui injects its shared QueryClient via `context.queryClient`,
+ * Cache-sync: shell-ui injects its shared v5 QueryClient via `context.queryClientV5`,
  * and each individual tool's execute uses it directly (e.g. createAccount
- * invalidates `['accounts']` after success). There is no outer wrapper that
+ * invalidates `['WebIdentityRoles']` after success). There is no outer wrapper that
  * blanket-invalidates after every call — that approach blew away auth queries
  * in the past and left the UI empty.
  */

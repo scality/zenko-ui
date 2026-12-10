@@ -96,7 +96,7 @@ describe('CreateAccountPolicy', () => {
 
     await waitFor(() =>
       expect(invalidateQueries).toHaveBeenCalledWith(
-        expect.objectContaining({ queryKey: expect.arrayContaining(['listPolicies']), refetchInactive: true }),
+        expect.objectContaining({ queryKey: expect.arrayContaining(['listPolicies']), refetchType: 'all' }),
       ),
     );
     invalidateQueries.mockRestore();

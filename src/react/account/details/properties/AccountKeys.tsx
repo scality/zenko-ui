@@ -54,7 +54,7 @@ function DeleteKey({ accessKey }: DeleteKeyProps) {
   return (
     <>
       <Button
-        disabled={deleteAccessKeyMutation.isLoading}
+        disabled={deleteAccessKeyMutation.isPending}
         icon={<Icon name="Delete" />}
         onClick={() => setShowDeleteConfirmationModal(true)}
         variant="danger"

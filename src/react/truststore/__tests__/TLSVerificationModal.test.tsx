@@ -19,7 +19,7 @@ jest.mock('../../next-architecture/ui/ConfigProvider', () => ({
 const mockMutate = jest.fn();
 const mockMutationResult = {
   mutate: mockMutate,
-  isLoading: false,
+  isPending: false,
   isIdle: true,
   isSuccess: false,
   isError: false,
@@ -288,7 +288,7 @@ describe('TLSVerificationModal', () => {
       // Mock mutation to be in loading state
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockReturnValue({
         ...mockMutationResult,
-        isLoading: true,
+        isPending: true,
       });
 
       render(

@@ -8,8 +8,8 @@ import {
   useChainedMutations,
   type VariablesResolvers,
 } from '@scality/react-chained-query';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
-import { useQuery } from 'react-query';
 import { useTheme } from 'styled-components';
 import { LocationType } from '../../../../../js/managementClient/api';
 import { useCreateAccountMutation } from '../../../../../js/mutations';
@@ -437,13 +437,13 @@ export const ApplyActionsStep = (props: Props) => {
       rightActions={
         <Stack gap="r16">
           <Button type="button" variant="outline" label="Exit" disabled={isRunning} onClick={onExit} />
-          {setup.isLoading && <Button type="button" variant="outline" label="Cancel" onClick={setup.cancel} />}
+          {setup.isPending && <Button type="button" variant="outline" label="Cancel" onClick={setup.cancel} />}
           <Button
             type="button"
             variant="primary"
             label="Continue"
             icon={<Icon name="Arrow-right" />}
-            isLoading={setup.isLoading}
+            isLoading={setup.isPending}
             disabled={!allDone}
             onClick={onContinue}
           />

@@ -1,5 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import type { LocationV1 } from '../../../js/managementClient/api';
 import { notFalsyTypeGuard } from '../../../types/typeGuards';
 import { useManagementClient } from '../../ManagementProvider';

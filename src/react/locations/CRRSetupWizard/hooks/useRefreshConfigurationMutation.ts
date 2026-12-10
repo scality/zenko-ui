@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocationsAndEndpoints } from '../../../next-architecture/domain/business/accounts';
 import { useLocationsEndpointsAdapter } from '../../../next-architecture/ui/LocationsEndpointsAdapterProvider';
 

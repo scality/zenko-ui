@@ -108,7 +108,7 @@ describe('useCRRConfigurationSetupMutation', () => {
       wrapper: buildWrapper(),
     });
     act(() => result.current.mutate(START_BODY));
-    await waitFor(() => expect(result.current.isLoading).toBe(true));
+    await waitFor(() => expect(result.current.isPending).toBe(true));
 
     act(() => result.current.cancel());
 

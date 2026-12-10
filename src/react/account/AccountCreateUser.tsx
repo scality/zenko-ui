@@ -2,10 +2,10 @@ import { joiResolver } from '@hookform/resolvers/joi';
 import { Banner, Form, FormGroup, FormSection, Icon, Stack } from '@scality/core-ui';
 import { Button, Input } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Joi from 'joi';
 import { type MouseEvent, type MouseEventHandler, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { useMutation, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { useCurrentAccount, useDataServiceRole } from '../DataServiceRoleProvider';
 import { useComponentError, useModalError } from '../ErrorProvider';
@@ -56,7 +56,7 @@ const AccountCreateUser = () => {
   const { componentError, clearComponentError } = useComponentError();
   const hasError = !!componentError;
   const errorMessage = componentError;
-  const loading = createUserMutation.isLoading;
+  const loading = createUserMutation.isPending;
 
   const onSubmit = ({ name }: { name: string }) => {
     clearServerError();

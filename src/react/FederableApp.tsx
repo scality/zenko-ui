@@ -3,8 +3,9 @@ import { ToastWirer } from '@scality/data-browser-library';
 import { ShellHooksProvider, useBasenameRelativeNavigate, useCurrentApp } from '@scality/module-federation';
 import type { ReactNode } from 'react';
 import { Component, useEffect } from 'react';
-import { ReactQueryDevtools } from 'react-query/devtools';
+import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import AuthLoadingProvider from './AuthLoadingProvider';
+import { DataBrowserMutationErrorToast } from './databrowser/DataBrowserMutationErrorToast';
 import ErrorProvider from './ErrorProvider';
 import { AccessibleAccountsAdapterProvider } from './next-architecture/ui/AccessibleAccountsAdapterProvider';
 import { LocationsEndpointsAdapterProvider } from './next-architecture/ui/LocationsEndpointsAdapterProvider';
@@ -76,6 +77,7 @@ const FederableApp = (props) => {
                       <ToastWirerBoundary>
                         <ToastWirer />
                       </ToastWirerBoundary>
+                      <DataBrowserMutationErrorToast />
                       <ErrorProvider>
                         <AuthLoadingProvider>
                           <ZenkoUI />

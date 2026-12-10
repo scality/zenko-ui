@@ -1,4 +1,4 @@
-import type { QueryClient } from 'react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import { genClientEndpoint } from '../../react/utils';
 
 // Mirror of shell-ui's ToolContext — update when @mf-types/shell exposes mcp/types
@@ -15,14 +15,11 @@ export type ToolContext = {
   userData: UserData | undefined;
   selfConfiguration: Record<string, unknown>;
   /**
-   * Shell-ui–owned QueryClient, shared with every federated app via
-   * <QueryClientProvider contextSharing>. Tools read it from the context
-   * shell-ui injects and use it to keep the chat-side UI panels in sync
-   * with their mutations (typically `invalidateQueries` after a successful
-   * write). Optional so that pre-shell-ui-cache-sync hosts don't break
-   * during the rollout — once every host injects it we can tighten.
+   * The shell's TanStack Query v5 client, the one this app's panels read through the shared module.
+   * Tools invalidate on it to keep the panels in sync with their writes. Optional because shells older
+   * than the v5 client do not inject it.
    */
-  queryClient?: QueryClient;
+  queryClientV5?: QueryClient;
 };
 
 export type ZenkoSelfConfiguration = {

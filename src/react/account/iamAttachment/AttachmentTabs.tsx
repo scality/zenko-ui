@@ -1,7 +1,7 @@
 import { Icon, Loader } from '@scality/core-ui';
 import { Tabs } from '@scality/core-ui/dist/next';
+import { useQuery } from '@tanstack/react-query';
 import { useReducer } from 'react';
-import { useQuery } from 'react-query';
 import { useParams } from 'react-router';
 import { useTheme } from 'styled-components';
 import { useIAMClient } from '../../IAMProvider';

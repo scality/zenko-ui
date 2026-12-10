@@ -1,5 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { resolve } from '../api/crrConfiguratorClient';
 import type { ResolveRequestBody, ResolveResponse } from '../api/types';
 

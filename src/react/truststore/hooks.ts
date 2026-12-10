@@ -1,7 +1,6 @@
 import { extractPemParts, parseCertificateFromPEM } from '@scality/certchain';
 import { useEffect, useMemo, useState } from 'react';
 import { useK8sSecretQueries } from '../queries';
-import { toLoadStatus } from '../utils/queryStatus';
 import type { ParsedCertificatesBundleWithIndex } from './Truststore';
 
 export type ZenkoCRCertificateBundle = {
@@ -115,7 +114,9 @@ export const useParseSecretCertificates = (
 
   const secretQueries = useK8sSecretQueries(secretNames);
 
-  const isLoading = toLoadStatus(secretQueries) === 'loading';
+  // A fetch paused offline is not `isLoading`, but the secrets are still unknown: keep loading rather than
+  // report no certificate. A disabled query (no secret to read) is idle, not loading.
+  const isLoading = secretQueries.status === 'pending' && secretQueries.fetchStatus !== 'idle';
   const hasErrors = secretQueries.status === 'error';
 
   useEffect(() => {

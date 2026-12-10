@@ -1,9 +1,9 @@
 import { Form, FormGroup, FormSection, ToastProvider, useToast } from '@scality/core-ui';
 import { Select } from '@scality/core-ui/dist/next';
 import { ShellHooksProvider } from '@scality/module-federation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { IAM } from 'aws-sdk';
 import { type PropsWithChildren, useEffect, useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useParams } from 'react-router';
 import type { ShellAlerts, ShellHooks } from 'shell/compiled-types/src/hooks/useShellHooks';
 import DataServiceRoleProvider, { useAssumedRole, useSetAssumedRole } from '../DataServiceRoleProvider';

@@ -1,7 +1,7 @@
 /* eslint-disable */
 import { Loader, Stack, Wrap } from '@scality/core-ui';
 import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
-import { useIsMutating } from 'react-query';
+import { useIsMutating } from '@tanstack/react-query';
 import { CustomModal as Modal } from './Modal';
 
 type Props = {

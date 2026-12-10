@@ -1,6 +1,5 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { QueryClient } from 'react-query';
-import { QueryClientProvider } from '../../QueryClientProvider';
 
 /** Tests assert error states, so nothing retries. */
 export const createTestQueryClient = (config: ConstructorParameters<typeof QueryClient>[0] = {}) =>

@@ -1,7 +1,7 @@
 import { Banner, Form, FormGroup, FormSection, Icon, Loader as LoaderCoreUI, Stack } from '@scality/core-ui';
 import { Button, Input, Select } from '@scality/core-ui/dist/next';
 import { type ChangeEvent, type ReactNode, useMemo, useState } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router';
 import styled from 'styled-components';
 import type { LocationV1 } from '../../js/managementClient/api';
@@ -27,7 +27,6 @@ import {
   newLocationDetails,
   newLocationForm,
 } from './utils';
-import { isAwaitingData } from '../utils/queryStatus';
 
 //Temporary hack waiting for the layout
 const StyledForm = styled(Form)`
@@ -181,7 +180,7 @@ function LocationEditor() {
     }
   }, [waiterStatus]);
 
-  const loading = createLocationMutation.isLoading || updateLocationMutation.isLoading || waiterStatus === 'waiting';
+  const loading = createLocationMutation.isPending || updateLocationMutation.isPending || waiterStatus === 'waiting';
 
   const cancel = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (e) {
@@ -257,7 +256,7 @@ function LocationEditor() {
 
   const locationTypeKey = getLocationTypeKey(location);
 
-  if (isAwaitingData(status)) {
+  if (status === 'pending') {
     //@ts-expect-error fix this when you are working on it
     return <Loader>Loading location...</Loader>;
   }

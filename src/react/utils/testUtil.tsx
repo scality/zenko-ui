@@ -3,9 +3,9 @@ import { coreUIAvailableThemes } from '@scality/core-ui/dist/style/theme';
 import { DataBrowserProvider } from '@scality/data-browser-library';
 import { ShellHooksProvider } from '@scality/module-federation';
 import { fireEvent, render, waitFor } from '@testing-library/react';
+import { useQueryClient } from '@tanstack/react-query';
 import userEvent from '@testing-library/user-event';
 import type { JSX, PropsWithChildren, ReactNode } from 'react';
-import { setLogger } from 'react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from 'styled-components';
 import { VEEAM_FEATURE, XDM_FEATURE } from '../../js/config';
@@ -41,15 +41,18 @@ export const testS3Config = {
 
 export const testS3Credentials = testS3Config.credentials;
 
-const TestProvidersWrapper = ({ children }: { children: React.ReactNode }) => (
-  <IAMProvider credentials={testS3Config.credentials}>
-    <ZenkoProvider credentials={testS3Config.credentials}>
-      <DataBrowserProvider getS3Config={() => testS3Config} theme={theme}>
-        {children as any}
-      </DataBrowserProvider>
-    </ZenkoProvider>
-  </IAMProvider>
-);
+const TestProvidersWrapper = ({ children }: { children: React.ReactNode }) => {
+  const queryClient = useQueryClient();
+  return (
+    <IAMProvider credentials={testS3Config.credentials}>
+      <ZenkoProvider credentials={testS3Config.credentials}>
+        <DataBrowserProvider getS3Config={() => testS3Config} theme={theme} queryClient={queryClient}>
+          {children as any}
+        </DataBrowserProvider>
+      </ZenkoProvider>
+    </IAMProvider>
+  );
+};
 
 export const theme = coreUIAvailableThemes.darkRebrand;
 
@@ -106,14 +109,6 @@ export const TEST_MANAGEMENT_CLIENT = new UiFacingApiWrapper(
   fetch,
 );
 export const queryClient = createTestQueryClient();
-
-//Note: React Query version 4 setLogger function is removed.
-setLogger({
-  log: console.log,
-  warn: console.warn,
-  // eslint-disable-next-line @typescript-eslint/no-empty-function
-  error: () => {},
-});
 
 export const zenkoUITestConfig = {
   iamEndpoint: TEST_API_BASE_URL,

@@ -2,7 +2,7 @@ import { Banner, EmptyState, Icon, IconHelp, Loader, Stack, spacing, Wrap } from
 import { Box, Button, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate, useShellHooks } from '@scality/module-federation';
 import { useEffect, useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { CellProps, CoreUIColumn } from 'react-table';
 import styled from 'styled-components';
 import { useWaitForRunningConfigurationVersionToBeUpdated } from '../../js/mutations';
@@ -27,7 +27,6 @@ import { getLocationType } from '../utils/storageOptions';
 import { StartCRRConfigurationButton } from './CRRSetupWizard/StartCRRConfigurationButton';
 import { PauseAndResume } from './PauseAndResume';
 import { getLocationDeletionBlocker } from './utils';
-import { isAwaitingData } from '../utils/queryStatus';
 
 const TooltipList = styled.ul`
   margin-left: ${spacing.r8};
@@ -99,7 +98,7 @@ const ActionButtons = ({ rowValues }: { rowValues: Location }) => {
     locationsAndEndpoints?.endpoints || [],
   );
   // Disable deletion while bucket list is still loading to prevent incorrect state
-  const isDataLoading = isAwaitingData(bucketListStatus);
+  const isDataLoading = bucketListStatus === 'pending';
   const isDeletionDisabled = isBuiltin || hasBucket || hasEndpoint || isDataLoading;
 
   const TooltipOverlay = () => {
@@ -129,7 +128,7 @@ const ActionButtons = ({ rowValues }: { rowValues: Location }) => {
     <div>
       <DeleteConfirmation
         show={showModal}
-        isLoading={deleteMutation.isLoading || waiterStatus === 'waiting'}
+        isLoading={deleteMutation.isPending || waiterStatus === 'waiting'}
         cancel={() => setShowModal(false)}
         approve={() => handleDeleteClick(locationName)}
         titleText={

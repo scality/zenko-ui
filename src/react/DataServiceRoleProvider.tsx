@@ -1,10 +1,10 @@
 import { DataBrowserProvider, type S3BrowserConfig, type S3Credentials } from '@scality/data-browser-library';
 import { useShellHooks } from '@scality/module-federation';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AWSError, STS } from 'aws-sdk';
 import type { PromiseResult } from 'aws-sdk/lib/request';
 import { createContext, type JSX, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { useQuery, useQueryClient } from 'react-query';
 import { useParams } from 'react-router';
 import { useTheme } from 'styled-components';
 import STSClient from '../js/STSClient';
@@ -226,7 +226,7 @@ const DataServiceRoleProvider = ({
     enabled: !!role.roleArn,
     refetchOnWindowFocus: true,
     refetchOnMount: 'always',
-    keepPreviousData: true,
+    placeholderData: keepPreviousData,
     staleTime: STS_REFRESH_INTERVAL_MS,
     refetchInterval: STS_REFRESH_INTERVAL_MS,
     refetchIntervalInBackground: true,
@@ -370,7 +370,9 @@ const DataServiceRoleProvider = ({
     >
       <IAMProvider credentials={credentials}>
         <ZenkoProvider credentials={credentials}>
-          <DataBrowserProvider getS3Config={getS3ConfigFn} theme={theme}>
+          {/* Without the host's client, the provider mounts its own and every query below it, this app's
+              included, would leave the cache the shell and the MCP tools work on. */}
+          <DataBrowserProvider getS3Config={getS3ConfigFn} theme={theme} queryClient={queryClient}>
             {children}
           </DataBrowserProvider>
         </ZenkoProvider>

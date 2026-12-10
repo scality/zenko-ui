@@ -176,6 +176,12 @@ const config: Configuration = {
         '@hookform/resolvers': {
           singleton: true,
         },
+        // v5 has no `contextSharing`: the shell's v5 QueryClient reaches this app only
+        // through a single shared copy of the library.
+        '@tanstack/react-query': {
+          singleton: true,
+          requiredVersion: deps['@tanstack/react-query'],
+        },
       },
     }),
     new rspack.CopyRspackPlugin({

@@ -2,8 +2,8 @@ import type { ParsedCertificate } from '@scality/certchain';
 import { AppContainer, Banner, ConstrainedText, Icon, Stack, spacing, Text, useToast, Wrap } from '@scality/core-ui';
 import { Box, Button, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { type MutationOptions, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { type MutationOptions, useQuery, useQueryClient } from 'react-query';
 import type { CoreUIColumn, Row } from 'react-table';
 import { useDeleteCertificateFromZenkoConfigurationMutation } from '../../js/mutations';
 import type { ApiError } from '../../types/actions';
@@ -110,7 +110,7 @@ const Truststore = () => {
     },
   };
 
-  const { mutate: deleteCertificateMutation, isLoading: isLoadingDeleteCertificate } =
+  const { mutate: deleteCertificateMutation, isPending: isLoadingDeleteCertificate } =
     useDeleteCertificateFromZenkoConfigurationMutation(deleteCertificateMutationOptions);
 
   const isTLSVerificationActive = useMemo(() => {

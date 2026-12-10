@@ -1,8 +1,8 @@
 import { Form, FormGroup, FormSection } from '@scality/core-ui';
+import type { UseMutationResult } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
-import type { UseMutationResult } from 'react-query';
 import { Wrapper } from '../../../../utils/testUtil';
 import { useVeeamCredentialManagement } from '../../../contexts/VeeamCredentialContext';
 import { VeeamCredentialFields } from '../VeeamCredentialFields';

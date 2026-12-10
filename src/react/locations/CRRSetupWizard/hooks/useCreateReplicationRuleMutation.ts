@@ -1,6 +1,6 @@
 import { useGetBucketReplication, useSetBucketReplication } from '@scality/data-browser-library';
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { useMutation } from 'react-query';
 import {
   type BuildReplicationConfigurationInput,
   buildCRRReplicationConfiguration,

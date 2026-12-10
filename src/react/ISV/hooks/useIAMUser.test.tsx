@@ -1,7 +1,7 @@
+import type { QueryClient } from '@tanstack/react-query';
 import { renderHook as renderRtlHook, waitFor } from '@testing-library/react';
 import { act, renderHook } from '@testing-library/react-hooks';
 import React from 'react';
-import type { QueryClient } from 'react-query';
 import { useAssumeRoleQuery } from '../../DataServiceRoleProvider';
 import { useIAMClient } from '../../IAMProvider';
 import { createTestQueryClient, QueryClientTestProvider } from '../../utils/testQueryClient';
@@ -20,7 +20,7 @@ describe('useIAMUser', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
-    queryClient = createTestQueryClient({ defaultOptions: { queries: { cacheTime: 0 } } });
+    queryClient = createTestQueryClient({ defaultOptions: { queries: { gcTime: 0 } } });
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) =>

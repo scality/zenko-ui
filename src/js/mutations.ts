@@ -1,6 +1,6 @@
 import { useCurrentApp, useShellHooks } from '@scality/module-federation';
+import { type MutationOptions, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import { type MutationOptions, useMutation, useQueryClient } from 'react-query';
 import { useIAMClient } from '../react/IAMProvider';
 import { addBucketsToPolicy } from '../react/ISV/utils/ISVPolicy';
 import { useManagementClient } from '../react/ManagementProvider';

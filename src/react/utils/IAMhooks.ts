@@ -1,13 +1,15 @@
-import { DateTime } from 'luxon';
-import { useEffect, useRef, useState } from 'react';
 import {
+  type InfiniteData,
   type QueryFunctionContext,
+  type QueryKey,
   type QueryObserverOptions,
   type UseInfiniteQueryOptions,
   useInfiniteQuery,
-} from 'react-query';
+} from '@tanstack/react-query';
+import { DateTime } from 'luxon';
+import { useEffect, useRef, useState } from 'react';
 import { useAccessToken } from '../next-architecture/ui/AuthProvider';
-import { type LoadStatus, toLoadStatus } from './queryStatus';
+import type { LoadStatus } from './queryStatus';
 
 export type AWS_PAGINATED_ENTITIES<ENTITY> =
   | { data: undefined; status: 'idle'; firstPageStatus: 'idle' }
@@ -67,20 +69,25 @@ export const useAwsPaginatedEntities = <
    * refreshed in the queryFn closure.
    */
   const token = useAccessToken();
-  const ref = useRef<(context: QueryFunctionContext, marker?: MARKER_TYPE) => Promise<API_RESPONSE>>(undefined);
+  const ref = useRef(reactQueryOptions.queryFn);
   useEffect(() => {
     ref.current = reactQueryOptions?.queryFn;
   }, [token, ...(reactQueryOptions.additionalDepsToUpdateQueryFn || [])]);
   //--------------------------------------------------------------------
 
-  const query = useInfiniteQuery({
-    ...(reactQueryOptions as UseInfiniteQueryOptions<API_RESPONSE, TError, API_RESPONSE>),
-    queryFn: (ctx) => {
-      return ref.current?.(ctx, ctx.pageParam);
-    },
+  const query = useInfiniteQuery<API_RESPONSE, TError, InfiniteData<API_RESPONSE>, QueryKey, MARKER_TYPE | undefined>({
+    ...(reactQueryOptions as unknown as Omit<
+      UseInfiniteQueryOptions<API_RESPONSE, TError, InfiniteData<API_RESPONSE>, QueryKey, MARKER_TYPE | undefined>,
+      'queryFn' | 'getNextPageParam' | 'initialPageParam'
+    >),
+    queryFn: (ctx) => ref.current(ctx, ctx.pageParam as MARKER_TYPE),
+    initialPageParam: undefined,
+    getNextPageParam: (lastPage) => reactQueryOptions.getNextPageParam?.(lastPage),
   });
   const { data, error, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
-  const internalStatus = toLoadStatus(query);
+  // The status this helper reports keeps a disabled query that never fetched apart from a first fetch in flight.
+  const internalStatus: LoadStatus =
+    query.status === 'pending' ? (query.fetchStatus === 'idle' ? 'idle' : 'loading') : query.status;
 
   const pageIndex = data?.pageParams?.length || 0;
   const entities = data?.pages?.flatMap((page) => getEntitiesFromResult(page));
