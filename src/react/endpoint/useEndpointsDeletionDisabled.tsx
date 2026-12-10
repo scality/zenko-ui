@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import type { Endpoint } from '../../types/config';
 import { useLocationsAndEndpoints } from '../next-architecture/domain/business/accounts';
 import { useLocationsEndpointsAdapter } from '../next-architecture/ui/LocationsEndpointsAdapterProvider';
+import { toLoadStatus } from '../utils/queryStatus';
 import { useArtescaPlusVeeamMode } from './hooks';
 
 // Helper function to check if endpoint deletion should be disabled
@@ -26,9 +27,11 @@ const useEndpointsDeletionDisabled = (): {
   status: 'idle' | 'loading' | 'error' | 'success';
 } => {
   const locationsEndpointsAdapter = useLocationsEndpointsAdapter();
-  const { locationsAndEndpoints, status: locationsEndpointsStatus } = useLocationsAndEndpoints({
+  const locationsEndpointsQuery = useLocationsAndEndpoints({
     locationsEndpointsAdapter,
   });
+  const { locationsAndEndpoints } = locationsEndpointsQuery;
+  const locationsEndpointsStatus = toLoadStatus(locationsEndpointsQuery);
 
   const {
     artescaPlusVeeamDefaultOrOpenMode,
