@@ -73,7 +73,7 @@ const ChainStatusDisplay = memo(function ChainStatusDisplay({
   const finalSecretKey = accessKeyData?.AccessKey?.SecretAccessKey || '';
 
   const handleContinue = useCallback(() => {
-    queryClient.invalidateQueries(['WebIdentityRoles']);
+    queryClient.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
     next({
       ...props,
       accessKey: finalAccessKey,
@@ -84,7 +84,7 @@ const ChainStatusDisplay = memo(function ChainStatusDisplay({
 
   const handleExit = useCallback(() => {
     setConfirmCancel(true);
-    queryClient.invalidateQueries(['WebIdentityRoles']);
+    queryClient.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
   }, [queryClient]);
 
   return (

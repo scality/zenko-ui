@@ -5,14 +5,13 @@ import { ShellHooksProvider } from '@scality/module-federation';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { JSX, PropsWithChildren, ReactNode } from 'react';
-import { QueryClient, setLogger } from 'react-query';
+import { setLogger } from 'react-query';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from 'styled-components';
 import { VEEAM_FEATURE, XDM_FEATURE } from '../../js/config';
 import IAMClient from '../../js/IAMClient';
 import { UiFacingApiWrapper } from '../../js/managementClient';
 import { Configuration } from '../../js/managementClient/configuration';
-import { QueryClientProvider } from '../../QueryClientProvider';
 import { _DataServiceRoleContext } from '../DataServiceRoleProvider';
 import ErrorProvider from '../ErrorProvider';
 import { IAMProvider } from '../IAMProvider';
@@ -27,6 +26,7 @@ import Activity from '../ui-elements/Activity';
 import ErrorHandlerModal from '../ui-elements/ErrorHandlerModal';
 import ReauthDialog from '../ui-elements/ReauthDialog';
 import { ZenkoProvider } from '../ZenkoProvider';
+import { createTestQueryClient, QueryClientTestProvider } from './testQueryClient';
 
 export const testS3Config = {
   endpoint: 'http://testendpoint',
@@ -105,18 +105,7 @@ export const TEST_MANAGEMENT_CLIENT = new UiFacingApiWrapper(
   `${TEST_API_BASE_URL}/api/v1`,
   fetch,
 );
-export const queryClient = new QueryClient({
-  // In test environnement, we don't want to retry queries
-  // because we may test the error case
-  defaultOptions: {
-    queries: {
-      retry: false,
-    },
-    mutations: {
-      retry: false,
-    },
-  },
-});
+export const queryClient = createTestQueryClient();
 
 //Note: React Query version 4 setLogger function is removed.
 setLogger({
@@ -241,7 +230,7 @@ export const Wrapper = ({ children }: { children: ReactNode }): ReactNode => {
   };
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientTestProvider client={queryClient}>
       <ErrorProvider>
         <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
           <ThemeProvider theme={theme}>
@@ -274,7 +263,7 @@ export const Wrapper = ({ children }: { children: ReactNode }): ReactNode => {
           </ThemeProvider>
         </ShellHooksProvider>
       </ErrorProvider>
-    </QueryClientProvider>
+    </QueryClientTestProvider>
   );
 };
 
@@ -359,7 +348,7 @@ export const testRender = (component: JSX.Element) => {
 
   return {
     component: render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <ErrorProvider>
             <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
@@ -397,33 +386,27 @@ export const testRender = (component: JSX.Element) => {
             </ShellHooksProvider>
           </ErrorProvider>
         </ThemeProvider>
-      </QueryClientProvider>,
+      </QueryClientTestProvider>,
     ),
   };
 };
 
 export async function testMountAct(component) {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-    },
-  });
+  const queryClient = createTestQueryClient();
 
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientTestProvider client={queryClient}>
       <ThemeProvider theme={theme}>
         <Wrapper>{component}</Wrapper>
       </ThemeProvider>
-    </QueryClientProvider>,
+    </QueryClientTestProvider>,
   );
 }
 export const themeMount = (component: React.ReactNode) => {
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientTestProvider client={queryClient}>
       <ThemeProvider theme={theme}>{component}</ThemeProvider>
-    </QueryClientProvider>,
+    </QueryClientTestProvider>,
   );
 };
 export function updateInputText(container, name, value) {
@@ -466,9 +449,9 @@ export function testTableRow(T, rowWrapper, { key, value, extraCellComponent }) 
 
 export const simpleRender = (component: React.ReactNode) => {
   return render(
-    <QueryClientProvider client={queryClient}>
+    <QueryClientTestProvider client={queryClient}>
       <ThemeProvider theme={theme}>{component}</ThemeProvider>
-    </QueryClientProvider>,
+    </QueryClientTestProvider>,
   );
 };
 
@@ -479,7 +462,7 @@ export function renderWithRouterMatch(component: React.ReactNode, { path = '/', 
 
   return {
     ...render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
             <ToastProvider>
@@ -515,7 +498,7 @@ export function renderWithRouterMatch(component: React.ReactNode, { path = '/', 
             </ToastProvider>
           </ShellHooksProvider>
         </ThemeProvider>
-      </QueryClientProvider>,
+      </QueryClientTestProvider>,
     ),
   };
 }
@@ -527,7 +510,7 @@ export const renderWithCustomRoute = (component: React.ReactNode, route: string)
 
   return {
     ...render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
             <MemoryRouter initialEntries={[route]}>
@@ -563,7 +546,7 @@ export const renderWithCustomRoute = (component: React.ReactNode, route: string)
             </MemoryRouter>
           </ShellHooksProvider>
         </ThemeProvider>
-      </QueryClientProvider>,
+      </QueryClientTestProvider>,
     ),
   };
 };
@@ -586,7 +569,7 @@ export const NewWrapper =
   (route = '/') =>
   ({ children }: { children: ReactNode }) => {
     return (
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
             <MemoryRouter initialEntries={[route]}>
@@ -617,7 +600,7 @@ export const NewWrapper =
             </MemoryRouter>
           </ShellHooksProvider>
         </ThemeProvider>
-      </QueryClientProvider>
+      </QueryClientTestProvider>
     );
   };
 

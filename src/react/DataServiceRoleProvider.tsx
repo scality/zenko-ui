@@ -215,24 +215,22 @@ const DataServiceRoleProvider = ({
   const stsClient = useMemo(() => new STSClient({ endpoint: stsEndpoint }), [stsEndpoint]);
   const queryClient = useQueryClient();
 
-  const assumeRoleQuery = useQuery(
-    ['assumeRole', role.roleArn],
-    async () =>
+  const assumeRoleQuery = useQuery({
+    queryKey: ['assumeRole', role.roleArn],
+    queryFn: async () =>
       stsClient.assumeRoleWithWebIdentity({
         idToken: notFalsyTypeGuard(await getToken()),
         roleArn: role.roleArn,
         RoleSessionName: roleSessionName,
       }),
-    {
-      enabled: !!role.roleArn,
-      refetchOnWindowFocus: true,
-      refetchOnMount: 'always',
-      keepPreviousData: true,
-      staleTime: STS_REFRESH_INTERVAL_MS,
-      refetchInterval: STS_REFRESH_INTERVAL_MS,
-      refetchIntervalInBackground: true,
-    },
-  );
+    enabled: !!role.roleArn,
+    refetchOnWindowFocus: true,
+    refetchOnMount: 'always',
+    keepPreviousData: true,
+    staleTime: STS_REFRESH_INTERVAL_MS,
+    refetchInterval: STS_REFRESH_INTERVAL_MS,
+    refetchIntervalInBackground: true,
+  });
 
   const assumedRole = assumeRoleQuery.data;
 
@@ -337,13 +335,15 @@ const DataServiceRoleProvider = ({
     if (!newRole.roleArn) {
       return Promise.reject('Invalid role arn');
     }
-    const data = await queryClient.fetchQuery(['assumeRole', newRole.roleArn], async () =>
-      stsClient.assumeRoleWithWebIdentity({
-        idToken: notFalsyTypeGuard(await getToken()),
-        roleArn: newRole.roleArn,
-        RoleSessionName: roleSessionName,
-      }),
-    );
+    const data = await queryClient.fetchQuery({
+      queryKey: ['assumeRole', newRole.roleArn],
+      queryFn: async () =>
+        stsClient.assumeRoleWithWebIdentity({
+          idToken: notFalsyTypeGuard(await getToken()),
+          roleArn: newRole.roleArn,
+          RoleSessionName: roleSessionName,
+        }),
+    });
     flushSync(() => {
       setRoleArnStored(newRole.roleArn);
       setRoleState(newRole);
