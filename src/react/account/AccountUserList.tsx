@@ -156,22 +156,22 @@ const DeleteUserAction = ({ userName, accountName }: { userName: string; account
     true,
   );
 
-  const deleteUserMutation = useMutation(
-    (userName: string) => {
+  const deleteUserMutation = useMutation({
+    mutationFn: (userName: string) => {
       return IAMClient.deleteUser(userName);
     },
-    {
-      onSuccess: () =>
-        queryClient.invalidateQueries(getListUsersQuery(notFalsyTypeGuard(accountName), IAMClient).queryKey),
-      onError: (error) => {
-        try {
-          handleClientError(error as ApiError);
-        } catch (err) {
-          showModalError(errorParser(err as ApiError).message);
-        }
-      },
+    onSuccess: () =>
+      queryClient.invalidateQueries({
+        queryKey: getListUsersQuery(notFalsyTypeGuard(accountName), IAMClient).queryKey,
+      }),
+    onError: (error) => {
+      try {
+        handleClientError(error as ApiError);
+      } catch (err) {
+        showModalError(errorParser(err as ApiError).message);
+      }
     },
-  );
+  });
 
   return (
     <>

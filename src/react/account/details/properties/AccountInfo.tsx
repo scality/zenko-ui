@@ -67,7 +67,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
       refetchLocationsEndpointsMutation.mutate(undefined, {
         onSuccess: async () => {
           removeRoleArnStored();
-          await queryClient.refetchQueries(['WebIdentityRoles']);
+          await queryClient.refetchQueries({ queryKey: ['WebIdentityRoles'] });
           navigate('/accounts');
           setIsModalOpened(false);
         },

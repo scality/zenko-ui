@@ -171,7 +171,7 @@ const SelectAccountIAMRoleWithAccount = (props: SelectAccountIAMRoleWithAccountP
 
                 setAccount(selectedAccount);
                 setRole(null);
-                queryClient.invalidateQueries(rolesQuery.queryKey);
+                queryClient.invalidateQueries({ queryKey: rolesQuery.queryKey });
               }}
               menuPosition={props.menuPosition}
               placeholder="Select Account"

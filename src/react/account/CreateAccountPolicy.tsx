@@ -50,27 +50,25 @@ const CreateAccountPolicy = () => {
 
   const policyDocument = watch('policyDocument');
 
-  const createPolicyMutation = useMutation(
-    ({ policyName, policyDocument }: PolicyFormValues) => {
+  const createPolicyMutation = useMutation({
+    mutationFn: ({ policyName, policyDocument }: PolicyFormValues) => {
       return IAMClient.createPolicy(policyName, policyDocument);
     },
-    {
-      onSuccess: () => {
-        basenameNavigate(`/accounts/${currentAccount.account?.Name}/policies`);
-        queryClient.invalidateQueries({
-          queryKey: getListPoliciesQuery(currentAccount.account?.Name, IAMClient).queryKey,
-          refetchInactive: true,
-        });
-      },
-      onError: (error) => {
-        try {
-          handleClientError(error as ApiError);
-        } catch (err) {
-          showModalError(errorParser(err as ApiError).message);
-        }
-      },
+    onSuccess: () => {
+      basenameNavigate(`/accounts/${currentAccount.account?.Name}/policies`);
+      queryClient.invalidateQueries({
+        queryKey: getListPoliciesQuery(currentAccount.account?.Name, IAMClient).queryKey,
+        refetchInactive: true,
+      });
     },
-  );
+    onError: (error) => {
+      try {
+        handleClientError(error as ApiError);
+      } catch (err) {
+        showModalError(errorParser(err as ApiError).message);
+      }
+    },
+  });
 
   const onSubmit = ({ policyName, policyDocument }: PolicyFormValues) => {
     createPolicyMutation.mutate({ policyName, policyDocument });
