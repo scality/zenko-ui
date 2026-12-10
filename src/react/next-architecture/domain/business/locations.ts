@@ -3,6 +3,7 @@ import { useCurrentAccount } from '../../../DataServiceRoleProvider';
 import { storageOptions } from '../../../locations/LocationDetails';
 import { useBucketList } from '../../../queries/instanceStatusQuery';
 import { useAuthGroups } from '../../../utils/hooks';
+import { isAwaitingData } from '../../../utils/queryStatus';
 import type { ILocationsEndpointsAdapter } from '../../adapters/accounts-locations/ILocationsEndpointsBundledAdapter';
 import type { IMetricsAdapter } from '../../adapters/metrics/IMetricsAdapter';
 import type { Location, LocationStorageInfos, LocationsPromiseResult } from '../entities/location';
@@ -22,7 +23,7 @@ export const useLocationAndStorageInfos = ({
     locationsEndpointsAdapter,
   });
 
-  if (status === 'loading' || status === 'idle') {
+  if (isAwaitingData(status)) {
     return {
       status: 'loading',
     };
@@ -82,7 +83,7 @@ export const useListLocations = ({
     enabled: (locationsAndEndpoints?.locations.length ?? 0) > 0 && (isStorageManager || isStorageUsageReporter),
   });
 
-  if (locationStatus === 'loading' || locationStatus === 'idle') {
+  if (isAwaitingData(locationStatus)) {
     return {
       locations: {
         status: 'loading',
@@ -189,7 +190,7 @@ export const useListLocationsForCurrentAccount = ({
     };
   }
 
-  if (canReadUsage && (reportStatus === 'loading' || reportStatus === 'idle')) {
+  if (canReadUsage && isAwaitingData(reportStatus)) {
     return {
       locations: {
         status: 'loading',
@@ -197,7 +198,7 @@ export const useListLocationsForCurrentAccount = ({
     };
   }
 
-  if (bucketListStatus === 'idle' || bucketListStatus === 'loading') {
+  if (isAwaitingData(bucketListStatus)) {
     return {
       locations: {
         status: 'loading',

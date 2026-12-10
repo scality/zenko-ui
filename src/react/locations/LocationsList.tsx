@@ -27,6 +27,7 @@ import { getLocationType } from '../utils/storageOptions';
 import { StartCRRConfigurationButton } from './CRRSetupWizard/StartCRRConfigurationButton';
 import { PauseAndResume } from './PauseAndResume';
 import { getLocationDeletionBlocker } from './utils';
+import { isAwaitingData } from '../utils/queryStatus';
 
 const TooltipList = styled.ul`
   margin-left: ${spacing.r8};
@@ -98,7 +99,7 @@ const ActionButtons = ({ rowValues }: { rowValues: Location }) => {
     locationsAndEndpoints?.endpoints || [],
   );
   // Disable deletion while bucket list is still loading to prevent incorrect state
-  const isDataLoading = bucketListStatus === 'loading' || bucketListStatus === 'idle';
+  const isDataLoading = isAwaitingData(bucketListStatus);
   const isDeletionDisabled = isBuiltin || hasBucket || hasEndpoint || isDataLoading;
 
   const TooltipOverlay = () => {

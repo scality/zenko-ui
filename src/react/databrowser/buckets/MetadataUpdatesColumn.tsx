@@ -3,6 +3,7 @@ import { EmptyCell } from '@scality/core-ui/dist/components/tablev2/Tablev2.comp
 import type { Bucket } from '@scality/data-browser-library';
 import { useGetBucketLocation } from '@scality/data-browser-library';
 import { useInstanceStatusQuery } from '../../queries/instanceStatusQuery';
+import { isAwaitingData } from '../../utils/queryStatus';
 import { getLocationIngestionState } from '../../utils/storageOptions';
 
 export const MetadataUpdatesColumn = ({ data }: { data: Bucket }) => {
@@ -16,8 +17,7 @@ export const MetadataUpdatesColumn = ({ data }: { data: Bucket }) => {
     status: instanceStatusStatus,
   } = useInstanceStatusQuery();
 
-  // 'pending' (react-query v5 via data-browser-library) vs 'loading' (react-query v3 via useInstanceStatusQuery)
-  if (locationStatus === 'pending' || instanceStatusStatus === 'loading') {
+  if (locationStatus === 'pending' || isAwaitingData(instanceStatusStatus)) {
     return <Loader size="small" />;
   }
 

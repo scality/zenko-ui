@@ -5,6 +5,7 @@ import type { LatestUsedCapacity } from '../../next-architecture/domain/entities
 import type { PromiseResult } from '../../next-architecture/domain/entities/promise';
 import { useMetricsAdapter } from '../../next-architecture/ui/MetricsAdapterProvider';
 import { useAuthGroups } from '../../utils/hooks';
+import { toLoadStatus } from '../../utils/queryStatus';
 
 export type BucketLatestUsedCapacityPromiseResult = {
   usedCapacity: PromiseResult<LatestUsedCapacity>;
@@ -53,7 +54,7 @@ export const useBucketMetrics = ({
     createBucketMetricsQuery(metricsAdapter, []).queryKey,
   );
 
-  if (allBucketsMetricsQuery?.status === 'loading' || !allBucketsMetricsQuery) {
+  if (!allBucketsMetricsQuery || toLoadStatus(allBucketsMetricsQuery) === 'loading') {
     return {
       usedCapacity: {
         status: 'loading',

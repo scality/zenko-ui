@@ -360,9 +360,7 @@ describe('SelectAccountIAMRole', () => {
       await userEvent.click(seletors.selectOption(/no-bucket/i));
     });
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await act(async () => {
       await userEvent.click(seletors.roleSelect());
@@ -464,9 +462,7 @@ describe('SelectAccountIAMRole', () => {
       await userEvent.click(seletors.selectOption(/no-bucket/i));
     });
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await act(async () => {
       await userEvent.click(seletors.roleSelect());
@@ -506,9 +502,7 @@ describe('SelectAccountIAMRole', () => {
 
     await userEvent.click(seletors.selectOption(/no-bucket/i));
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await userEvent.click(seletors.roleSelect());
     await userEvent.type(seletors.roleSelect(), 'data-consumer-role');
@@ -653,9 +647,7 @@ describe('SelectAccountIAMRole', () => {
     );
     await userEvent.click(seletors.selectOption(/yanjin/i));
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await userEvent.click(seletors.roleSelect());
 
@@ -766,9 +758,7 @@ describe('SelectAccountIAMRole', () => {
 
     await userEvent.click(seletors.selectOption(/no-bucket/i));
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await userEvent.click(seletors.roleSelect());
 
@@ -880,9 +870,7 @@ describe('SelectAccountIAMRole', () => {
 
     await userEvent.click(seletors.selectOption(/no-bucket/i));
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await userEvent.click(seletors.roleSelect());
 
@@ -912,9 +900,7 @@ describe('SelectAccountIAMRole', () => {
       await userEvent.click(seletors.selectOption(/no-bucket/i));
     });
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await act(async () => {
       await userEvent.click(seletors.roleSelect());
@@ -977,9 +963,7 @@ describe('SelectAccountIAMRole', () => {
     await userEvent.click(seletors.accountSelect());
     await userEvent.click(seletors.selectOption(/no-bucket/i));
 
-    await waitFor(() => {
-      expect(seletors.roleSelect()).toBeInTheDocument();
-    });
+    expect(await screen.findByText('Select Role')).toBeInTheDocument();
 
     await userEvent.click(seletors.roleSelect());
 

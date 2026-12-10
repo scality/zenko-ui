@@ -27,6 +27,7 @@ import {
   newLocationDetails,
   newLocationForm,
 } from './utils';
+import { isAwaitingData } from '../utils/queryStatus';
 
 //Temporary hack waiting for the layout
 const StyledForm = styled(Form)`
@@ -256,7 +257,7 @@ function LocationEditor() {
 
   const locationTypeKey = getLocationTypeKey(location);
 
-  if (status === 'loading' || status === 'idle') {
+  if (isAwaitingData(status)) {
     //@ts-expect-error fix this when you are working on it
     return <Loader>Loading location...</Loader>;
   }

@@ -1,13 +1,13 @@
 import { ShellHooksProvider } from '@scality/module-federation';
+import { waitFor } from '@testing-library/react';
 import { act, renderHook } from '@testing-library/react-hooks';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import type { PropsWithChildren } from 'react';
-import { QueryClient } from 'react-query';
-import { QueryClientProvider } from '../../../../QueryClientProvider';
 import type { LocationTypeKey } from '../../../../types/config';
 import * as DSRProvider from '../../../DataServiceRoleProvider';
 import { _ManagementContext } from '../../../ManagementProvider';
+import { createTestQueryClient, QueryClientTestProvider } from '../../../utils/testQueryClient';
 import {
   mockShellAlerts,
   mockShellHooks,
@@ -51,13 +51,15 @@ const genLocation = (
   };
 };
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: false,
-    },
-  },
-});
+// Polls rather than waiting for a render wrapped in act: query results can land outside one.
+const waitUntil = (condition: () => boolean, options?: { timeout?: number }) =>
+  waitFor(() => {
+    if (!condition()) {
+      throw new Error('condition not met yet');
+    }
+  }, options);
+
+const queryClient = createTestQueryClient();
 const server = setupServer(
   rest.get(`${TEST_API_BASE_URL}/api/v1/instance/:instanceId/status`, (_req, res, ctx) => res(ctx.json({}))),
 );
@@ -70,11 +72,11 @@ const Wrapper = ({ children }: PropsWithChildren<Record<string, never>>) => {
   return (
     <WrapperAsStorageManager isStorageManager={true}>
       <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
-        <QueryClientProvider client={queryClient}>
+        <QueryClientTestProvider client={queryClient}>
           <_ManagementContext.Provider value={{ managementClient: TEST_MANAGEMENT_CLIENT }}>
             {children}
           </_ManagementContext.Provider>
-        </QueryClientProvider>
+        </QueryClientTestProvider>
       </ShellHooksProvider>
     </WrapperAsStorageManager>
   );
@@ -147,11 +149,11 @@ describe('useListLocations', () => {
 
   it('should return the locations with metrics', async () => {
     // S
-    const { result, waitFor } = setupAndRenderHook();
+    const { result } = setupAndRenderHook();
 
     await flushPromises();
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return (
         result.current.locations.status === 'success' &&
         result.current.locations.value['artesca-s3-location'].usedCapacity.status === 'success'
@@ -167,11 +169,11 @@ describe('useListLocations', () => {
     // S
     const mockAccountAdapter = new MockedAccountsLocationsAdapter();
     mockAccountAdapter.listLocationsAndEndpoints = jest.fn(() => new Promise(() => {}));
-    const { result, waitFor } = setupAndRenderHook(mockAccountAdapter);
+    const { result } = setupAndRenderHook(mockAccountAdapter);
 
     await flushPromises();
     // E
-    await waitFor(() => result.current.locations.status === 'loading');
+    await waitUntil(() => result.current.locations.status === 'loading');
 
     // V
     const expectedRes = {
@@ -184,11 +186,11 @@ describe('useListLocations', () => {
     // S
     const mockAccountAdapter = new MockedAccountsLocationsAdapter();
     mockAccountAdapter.listLocationsAndEndpoints = jest.fn(() => Promise.reject());
-    const { result, waitFor } = setupAndRenderHook(mockAccountAdapter);
+    const { result } = setupAndRenderHook(mockAccountAdapter);
 
     await flushPromises();
     // E
-    await waitFor(() => result.current.locations.status === 'error');
+    await waitUntil(() => result.current.locations.status === 'error');
 
     // V
     const expectedRes = {
@@ -206,11 +208,11 @@ describe('useListLocations', () => {
     const mockAccountAdapter = new MockedAccountsLocationsAdapter();
     const mockMetricsAdapter = new MockedMetricsAdapter();
     mockMetricsAdapter.getStorageUsageReport = jest.fn(() => new Promise(() => {}));
-    const { result, waitFor } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
+    const { result } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
 
     await flushPromises();
     // E
-    await waitFor(() => result.current.locations.status === 'success');
+    await waitUntil(() => result.current.locations.status === 'success');
 
     // V
     const expectedRes = genExpectedLocation({ status: 'loading' });
@@ -222,11 +224,11 @@ describe('useListLocations', () => {
     const mockAccountAdapter = new MockedAccountsLocationsAdapter();
     const mockMetricsAdapter = new MockedMetricsAdapter();
     mockMetricsAdapter.getStorageUsageReport = jest.fn(() => Promise.reject());
-    const { result, waitFor } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
+    const { result } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
 
     await flushPromises();
     // E
-    await waitFor(
+    await waitUntil(
       () =>
         result.current.locations.status === 'success' &&
         result.current.locations.value['artesca-s3-location'].usedCapacity.status === 'error',
@@ -295,10 +297,10 @@ describe('useListLocationsForCurrentAccount', () => {
       ...DEFAULT_STORAGE_USAGE_REPORT,
       accounts: { ...DEFAULT_STORAGE_USAGE_REPORT.accounts, Souris: { 'artesca-s3-location': 135000 } },
     });
-    const { result, waitFor } = setupAndRenderHook(new MockedAccountsLocationsAdapter(), metricsAdapter);
+    const { result } = setupAndRenderHook(new MockedAccountsLocationsAdapter(), metricsAdapter);
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'success';
     });
 
@@ -343,10 +345,10 @@ describe('useListLocationsForCurrentAccount', () => {
         CanonicalId: 'canonical-id-renard-without-location',
       },
     });
-    const { result, waitFor } = setupAndRenderHook();
+    const { result } = setupAndRenderHook();
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'success';
     });
 
@@ -366,10 +368,10 @@ describe('useListLocationsForCurrentAccount', () => {
       account: undefined,
     });
 
-    const { result, waitFor } = setupAndRenderHook();
+    const { result } = setupAndRenderHook();
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'error';
     });
 
@@ -417,10 +419,10 @@ describe('useListLocationsForCurrentAccount', () => {
     );
     const mockMetricsAdapter = new MockedMetricsAdapter();
     mockMetricsAdapter.getStorageUsageReport = jest.fn(() => Promise.reject());
-    const { result, waitFor } = setupAndRenderHook(new MockedAccountsLocationsAdapter(), mockMetricsAdapter);
+    const { result } = setupAndRenderHook(new MockedAccountsLocationsAdapter(), mockMetricsAdapter);
 
     // E
-    await waitFor(() => result.current.locations.status === 'success', { timeout: 5000 });
+    await waitUntil(() => result.current.locations.status === 'success', { timeout: 5000 });
 
     // V
     if (result.current.locations.status !== 'success') {
@@ -451,10 +453,10 @@ describe('useListLocationsForCurrentAccount', () => {
         ),
       ),
     );
-    const { result, waitFor, metricsAdapter } = setupAndRenderHook();
+    const { result, metricsAdapter } = setupAndRenderHook();
 
     // E
-    await waitFor(() => result.current.locations.status === 'success');
+    await waitUntil(() => result.current.locations.status === 'success');
 
     // V
     if (result.current.locations.status !== 'success') {
@@ -471,10 +473,10 @@ describe('useListLocationsForCurrentAccount', () => {
     const mockAccountAdapter = new MockedAccountsLocationsAdapter();
     const mockMetricsAdapter = new MockedMetricsAdapter();
     mockAccountAdapter.listLocationsAndEndpoints = jest.fn(() => Promise.reject());
-    const { result, waitFor } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
+    const { result } = setupAndRenderHook(mockAccountAdapter, mockMetricsAdapter);
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'error';
     });
 
@@ -493,10 +495,10 @@ describe('useListLocationsForCurrentAccount', () => {
         CanonicalId: '',
       },
     });
-    const { result, waitFor } = setupAndRenderHook();
+    const { result } = setupAndRenderHook();
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'success';
     });
 
@@ -543,10 +545,10 @@ describe('useListLocationsForCurrentAccount', () => {
       ),
     );
 
-    const { result, waitFor } = setupAndRenderHook();
+    const { result } = setupAndRenderHook();
 
     // E
-    await waitFor(() => {
+    await waitUntil(() => {
       return result.current.locations.status === 'success';
     });
 
@@ -584,12 +586,12 @@ describe('useListLocations depending on the user role', () => {
     // S
     mockUserGroups(['PlatformAdmin']);
     const metricsAdapter = new MockedMetricsAdapter();
-    const { result, waitFor } = renderHook(
+    const { result } = renderHook(
       () => useListLocations({ locationsEndpointsAdapter: new MockedAccountsLocationsAdapter(), metricsAdapter }),
       { wrapper: Wrapper },
     );
     // E
-    await waitFor(() => result.current.locations.status === 'success');
+    await waitUntil(() => result.current.locations.status === 'success');
     // V
     expect(metricsAdapter.getStorageUsageReport).not.toHaveBeenCalled();
     expect(
@@ -610,13 +612,13 @@ describe('useListLocations depending on the user role', () => {
       },
       retrievedOn: RETRIEVED_ON,
     });
-    const { result, waitFor } = renderHook(
+    const { result } = renderHook(
       () => useListLocations({ locationsEndpointsAdapter: new MockedAccountsLocationsAdapter(), metricsAdapter }),
       { wrapper: Wrapper },
     );
     await new Promise(setImmediate);
     // E
-    await waitFor(
+    await waitUntil(
       () =>
         result.current.locations.status === 'success' &&
         result.current.locations.value['us-east-1'].usedCapacity.status === 'success',
@@ -650,7 +652,7 @@ describe('storage usage report sharing', () => {
       () => useListAccounts({ accessibleAccountsAdapter: new MockedAccessibleAccounts(), metricsAdapter }),
       { wrapper: Wrapper },
     );
-    await accounts.waitFor(
+    await waitUntil(
       () =>
         accounts.result.current.accounts.status === 'success' &&
         accounts.result.current.accounts.value[0].usedCapacity.status === 'success',
@@ -661,7 +663,7 @@ describe('storage usage report sharing', () => {
       () => useListLocations({ locationsEndpointsAdapter: new MockedAccountsLocationsAdapter(), metricsAdapter }),
       { wrapper: Wrapper },
     );
-    await locations.waitFor(
+    await waitUntil(
       () =>
         locations.result.current.locations.status === 'success' &&
         locations.result.current.locations.value['us-east-1'].usedCapacity.status === 'success',
@@ -674,12 +676,12 @@ describe('storage usage report sharing', () => {
   it('should keep the used capacity of the last report when refetching it fails', async () => {
     // S
     const metricsAdapter = new MockedMetricsAdapter();
-    const { result, waitFor } = renderHook(
+    const { result } = renderHook(
       () => useListLocations({ locationsEndpointsAdapter: new MockedAccountsLocationsAdapter(), metricsAdapter }),
       { wrapper: Wrapper },
     );
     await new Promise(setImmediate);
-    await waitFor(
+    await waitUntil(
       () =>
         result.current.locations.status === 'success' &&
         result.current.locations.value['us-east-1'].usedCapacity.status === 'success',
@@ -687,7 +689,7 @@ describe('storage usage report sharing', () => {
     );
     metricsAdapter.getStorageUsageReport = jest.fn(() => Promise.reject());
     // E
-    await act(() => queryClient.refetchQueries(['storageUsageReport']));
+    await act(() => queryClient.refetchQueries({ queryKey: ['storageUsageReport'] }));
     // V
     expect(queryClient.getQueryState(['storageUsageReport'])?.status).toBe('error');
     expect(result.current).toStrictEqual(genExpectedLocation());
@@ -697,13 +699,13 @@ describe('storage usage report sharing', () => {
     // S
     const metricsAdapter = new MockedMetricsAdapter();
     metricsAdapter.getStorageUsageReport = jest.fn(() => Promise.reject());
-    const { result, waitFor } = renderHook(
+    const { result } = renderHook(
       () => useListLocations({ locationsEndpointsAdapter: new MockedAccountsLocationsAdapter(), metricsAdapter }),
       { wrapper: Wrapper },
     );
     await new Promise(setImmediate);
     // E
-    await waitFor(
+    await waitUntil(
       () =>
         result.current.locations.status === 'success' &&
         result.current.locations.value['us-east-1'].usedCapacity.status === 'error',
