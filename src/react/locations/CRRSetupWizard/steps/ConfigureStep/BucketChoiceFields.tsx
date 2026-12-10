@@ -29,6 +29,16 @@ type Props = {
   requireObjectLock?: boolean;
 };
 
+/**
+ * An account's bucket list read from its query. A fetch paused offline is pending but not loading, and the list
+ * is not known yet either, so it counts as loading: otherwise the chosen bucket would be dropped as unknown.
+ */
+export const toAccountBuckets = (
+  query: { isPending: boolean; isError: boolean },
+  names: string[],
+  unlockedNames?: string[],
+): NonNullable<AccountBuckets> => ({ names, unlockedNames, isLoading: query.isPending, isError: query.isError });
+
 export const BucketChoiceFields = ({
   typeField,
   nameField,

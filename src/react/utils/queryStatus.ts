@@ -1,3 +1,5 @@
+import { useRef } from 'react';
+
 export type LoadStatus = 'idle' | 'loading' | 'success' | 'error';
 
 /**
@@ -24,4 +26,29 @@ export const toLoadStatus = ({
     return fetchStatus === 'idle' ? 'idle' : 'loading';
   }
   return status as LoadStatus;
+};
+
+/**
+ * The query's last failure, kept while it refetches. TanStack Query v5 clears `error` when a query with no data
+ * starts a new fetch (v3 kept it until a success), so a failure the UI must keep showing would vanish on every
+ * refetch; `errorUpdatedAt > dataUpdatedAt` says the last settled fetch failed. Failures are kept per `key`, so
+ * switching queries never shows another query's failure.
+ */
+export const useSettledError = <TError>(
+  {
+    error,
+    errorUpdatedAt,
+    dataUpdatedAt,
+  }: {
+    error: TError | null;
+    errorUpdatedAt: number;
+    dataUpdatedAt: number;
+  },
+  key: string,
+): TError | null => {
+  const lastErrors = useRef(new Map<string, TError>());
+  if (error) {
+    lastErrors.current.set(key, error);
+  }
+  return errorUpdatedAt > dataUpdatedAt ? (error ?? lastErrors.current.get(key) ?? null) : error;
 };
