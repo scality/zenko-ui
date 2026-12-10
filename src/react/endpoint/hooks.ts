@@ -1,4 +1,5 @@
 import { ArtescaLibraryNotAvailable, useArtescaLibrary } from '../next-architecture/ui/ArtescaLibraryProvider';
+import { toLoadStatus } from '../utils/queryStatus';
 
 /**
  * Hook that safely handles Artesca Plus Veeam mode when library is not available
@@ -11,7 +12,7 @@ export const useArtescaPlusVeeamMode = () => {
     // Return safe defaults when Artesca library is not available
     return {
       artescaPlusVeeamDefaultOrOpenMode: null,
-      artescaPlusVeeamDefaultOrOpenModeStatus: 'success',
+      artescaPlusVeeamDefaultOrOpenModeStatus: 'success' as const,
       ARTESCA_PLUS_VEEAM_S3_ENDPOINT_NAME: undefined,
     };
   }
@@ -23,7 +24,7 @@ export const useArtescaPlusVeeamMode = () => {
 
   return {
     artescaPlusVeeamDefaultOrOpenMode,
-    artescaPlusVeeamDefaultOrOpenModeStatus,
+    artescaPlusVeeamDefaultOrOpenModeStatus: toLoadStatus({ status: artescaPlusVeeamDefaultOrOpenModeStatus }),
     ARTESCA_PLUS_VEEAM_S3_ENDPOINT_NAME,
   };
 };

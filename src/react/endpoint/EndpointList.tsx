@@ -8,6 +8,7 @@ import type { LocationInfo } from '../next-architecture/adapters/accounts-locati
 import { TOOLTIP_ARTESCA_PLUS_VEEAM_DEFAULT_MODE } from '../next-architecture/ui/ArtescaLibraryProvider';
 import { TOOLBAR_ACTION_ICON_ONLY_BELOW } from '../ui-elements/responsive';
 import { TableHeaderWrapper } from '../ui-elements/Table';
+import { isAwaitingData } from '../utils/queryStatus';
 import { AuthorizedAdvancedMetricsButton, cloudServerDashboard } from './AdvancedMetricsButton';
 import { DeleteEndpoint } from './DeleteEndpoint';
 import { useArtescaPlusVeeamMode } from './hooks';
@@ -96,7 +97,7 @@ function EndpointList({ endpoints, locations }: Props) {
             return (
               <DeleteEndpoint hostname={original.hostname} disabled={endpointsDeletionDisabledMap[original.hostname]} />
             );
-          } else if (endpointsDeletionDisabledStatus === 'idle' || endpointsDeletionDisabledStatus === 'loading') {
+          } else if (isAwaitingData(endpointsDeletionDisabledStatus)) {
             return <Loader />;
           } else if (endpointsDeletionDisabledStatus === 'error') {
             return <Text>Error</Text>;

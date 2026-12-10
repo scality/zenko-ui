@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useAssumeRoleQuery } from '../../DataServiceRoleProvider';
 import { useIAMClient } from '../../IAMProvider';
+import { toLoadStatus } from '../../utils/queryStatus';
 
 export interface IAMUser {
   id: string;
@@ -18,7 +19,7 @@ export const useIAMUser = ({ IAMUserName, onIAMUsersLoaded, onShouldGenerateKey 
   const IAMClient = useIAMClient();
   const { getQuery } = useAssumeRoleQuery();
 
-  const { data: accessKeysData, status: accessKeysStatus } = useQuery({
+  const accessKeysQuery = useQuery({
     queryKey: ['userAccessKeys', IAMUserName],
     queryFn: async () => {
       if (!IAMUserName) {
@@ -34,6 +35,8 @@ export const useIAMUser = ({ IAMUserName, onIAMUsersLoaded, onShouldGenerateKey 
       }
     },
   });
+
+  const accessKeysData = accessKeysQuery.data;
 
   const onShouldGenerateKeyRef = useRef(onShouldGenerateKey);
   onShouldGenerateKeyRef.current = onShouldGenerateKey;
@@ -73,6 +76,6 @@ export const useIAMUser = ({ IAMUserName, onIAMUsersLoaded, onShouldGenerateKey 
       })) ?? [],
     getIAMUsersMutation: mutation,
     accessKeys: accessKeysData?.activeKeys.map((key) => key.AccessKeyId) ?? null,
-    accessKeysStatus,
+    accessKeysStatus: toLoadStatus(accessKeysQuery),
   } as const;
 };

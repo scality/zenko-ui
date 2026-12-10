@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useXcoreRuntimeConfig } from '../../next-architecture/ui/ConfigProvider';
 import { FIELD_CONTENT_STRETCH } from '../../ui-elements/responsive';
+import { type LoadStatus, toLoadStatus } from '../../utils/queryStatus';
 import { unitChoices } from '../constants';
 import { useCapacityUnit } from '../hooks/useCapacityUnit';
 import { CapacityTooltip } from './shared/PlatformTooltips';
@@ -20,7 +21,7 @@ type XCoreConfig = {
     };
   };
 };
-type ClusterCapacityStatus = 'idle' | 'loading' | 'success' | 'error';
+type ClusterCapacityStatus = LoadStatus | 'pending';
 type UseClusterCapacityHooks = (
   xCoreConfig: XCoreConfig,
   getToken: () => Promise<string | null>,
@@ -41,7 +42,8 @@ export const CapacityFormWithXcore = ({
   const { useAuth } = useShellHooks();
   const { getToken } = useAuth();
   const xCoreConfig = useXcoreRuntimeConfig();
-  const { clusterCapacity, clusterCapacityStatus } = useClusterCapacity(xCoreConfig, getToken);
+  const { clusterCapacity, clusterCapacityStatus: libraryStatus } = useClusterCapacity(xCoreConfig, getToken);
+  const clusterCapacityStatus = toLoadStatus({ status: libraryStatus });
   const { setValue } = useFormContext();
 
   const safeCapacity =

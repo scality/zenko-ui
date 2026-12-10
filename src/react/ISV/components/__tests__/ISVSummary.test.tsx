@@ -2,12 +2,10 @@ import { Stepper, ToastProvider } from '@scality/core-ui';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router';
-import { QueryClient } from 'react-query';
 import { ThemeProvider } from 'styled-components';
 import { mockComponent, mockShellHooks, renderWithCustomRoute, theme, TEST_ROLE_ARN, Wrapper } from '../../../utils/testUtil';
 import * as hooks from '../../../utils/hooks';
 import * as DSRProvider from '../../../DataServiceRoleProvider';
-import { QueryClientProvider } from '../../../../QueryClientProvider';
 import * as useGetS3ServicePointModule from '../../hooks/useGetS3ServicePoint';
 import {
   VEEAM_BACKUP_REPLICATION,
@@ -20,6 +18,7 @@ import { VeeamVBOPlatform } from '../../platforms/veeam-vbo';
 import { VeeamVBRPlatform } from '../../platforms/veeam-vbr';
 import { ISVStepperContext, type ISVStepperContextType } from '../ISVStepperContext';
 import { DEFAULT_REGION, ISVSummary, type ISVSummaryProps } from '../ISVSummary';
+import { createTestQueryClient, QueryClientTestProvider } from '../../../utils/testQueryClient';
 
 const useAuth = mockShellHooks.useAuth;
 const useDeployedApps = mockShellHooks.useDeployedApps;
@@ -367,13 +366,11 @@ describe('ISVSummary', () => {
     const mockSetRolePromise = jest.fn();
 
     function createWrapperWithSetRolePromise(setRolePromiseFn: jest.Mock) {
-      const queryClient = new QueryClient({
-        defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-      });
+      const queryClient = createTestQueryClient();
 
       return function WrapperWithSetRolePromise({ children }: { children: React.ReactNode }) {
         return (
-          <QueryClientProvider client={queryClient}>
+          <QueryClientTestProvider client={queryClient}>
             <ThemeProvider theme={theme}>
               <MemoryRouter>
                 <ToastProvider>
@@ -386,7 +383,7 @@ describe('ISVSummary', () => {
                 </ToastProvider>
               </MemoryRouter>
             </ThemeProvider>
-          </QueryClientProvider>
+          </QueryClientTestProvider>
         );
       };
     }
