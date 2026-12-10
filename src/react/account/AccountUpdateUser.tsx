@@ -37,8 +37,8 @@ const AccountUpdateUser = () => {
     resolver: joiResolver(schema),
     defaultValues: { name: IAMUserName },
   });
-  const updateUserMutation = useMutation(
-    (newUserName: string) => {
+  const updateUserMutation = useMutation({
+    mutationFn: (newUserName: string) => {
       const oldUserName = IAMUserName;
       return IAMClient.updateUser(newUserName, oldUserName).then(() => {
         const olddata = queryClient.getQueryData(getListUsersQuery(accountName, IAMClient).queryKey);
@@ -62,15 +62,13 @@ const AccountUpdateUser = () => {
           );
       });
     },
-    {
-      onSuccess: () => {
-        navigate(-1);
-      },
-      onError: (err) => {
-        showModalError(`${err}`);
-      },
+    onSuccess: () => {
+      navigate(-1);
     },
-  );
+    onError: (err) => {
+      showModalError(`${err}`);
+    },
+  });
 
   const { componentError, clearComponentError } = useComponentError();
   const hasError = !!componentError;

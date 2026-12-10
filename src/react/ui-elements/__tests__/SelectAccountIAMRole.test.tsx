@@ -5,11 +5,10 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
-import { QueryClient } from 'react-query';
 import { ThemeProvider } from 'styled-components';
 import { getConfigOverlay, INSTANCE_ID, USERS } from '../../../js/mock/managementClientMSWHandlers';
-import { QueryClientProvider } from '../../../QueryClientProvider';
 import { mockShellAlerts, mockShellHooks, TEST_API_BASE_URL } from '../../../react/utils/testUtil';
+import { createTestQueryClient, QueryClientTestProvider } from '../../utils/testQueryClient';
 import { extractAccountIdFromARN, SelectAccountIAMRoleInternal as SelectAccountIAMRole } from '../SelectAccountIAMRole';
 
 const testAccountId1 = '064609833007';
@@ -304,21 +303,10 @@ const genFn = (getPayloadFn: jest.Mock, failingGetRole: boolean = false) => {
 const server = setupServer(getConfigOverlay(TEST_API_BASE_URL, INSTANCE_ID));
 
 const LocalWrapper = ({ children }) => {
-  const queryClient = new QueryClient({
-    // In test environnement, we don't want to retry queries
-    // because we may test the error case
-    defaultOptions: {
-      queries: {
-        retry: false,
-      },
-      mutations: {
-        retry: false,
-      },
-    },
-  });
+  const queryClient = createTestQueryClient();
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <QueryClientTestProvider client={queryClient}>
       <ThemeProvider theme={coreUIAvailableThemes.artescaLight}>
         <ToastProvider>
           <ShellHooksProvider shellHooks={mockShellHooks} shellAlerts={mockShellAlerts}>
@@ -326,7 +314,7 @@ const LocalWrapper = ({ children }) => {
           </ShellHooksProvider>
         </ToastProvider>
       </ThemeProvider>
-    </QueryClientProvider>
+    </QueryClientTestProvider>
   );
 };
 
@@ -511,7 +499,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await userEvent.click(seletors.accountSelect());
@@ -771,7 +759,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await userEvent.click(seletors.accountSelect());
@@ -858,7 +846,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await userEvent.click(seletors.accountSelect());
@@ -885,7 +873,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await userEvent.click(seletors.accountSelect());
@@ -983,7 +971,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await userEvent.click(seletors.accountSelect());

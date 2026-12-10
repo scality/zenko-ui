@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { type ResponseResolver, rest } from 'msw';
 import { setupServer } from 'msw/node';
-import { mockOffsetSize, TEST_API_BASE_URL, testRender } from '../../utils/testUtil';
+import { mockOffsetSize, queryClient, TEST_API_BASE_URL, testRender } from '../../utils/testUtil';
 import AccountPoliciesList from '../AccountPoliciesList';
 
 const SCALITY_INTERNAL_POLICY_ID = 'LRDTTFT5ZKN6VIZCICXFSAD8I1960RBB';
@@ -207,6 +207,7 @@ describe('AccountPoliciesList', () => {
       }),
     );
 
+    const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
     testRender(<AccountPoliciesList accountName="account" />);
 
     // E
@@ -231,6 +232,8 @@ describe('AccountPoliciesList', () => {
 
     // V
     expect(mockedDeletePolicyInterceptor).toHaveBeenCalledWith(NON_SCALITY_INTERNAL_ARN);
+    await waitFor(() => expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['listPolicies', 'account'] }));
+    invalidateQueries.mockRestore();
   });
   it('should render view button for non internal policies when their default version is not the latest one', async () => {
     //S

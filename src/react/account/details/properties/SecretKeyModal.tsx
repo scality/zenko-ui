@@ -48,7 +48,7 @@ function SecretKeyModal({ account, isOpen, accountKey, onClose, onKeyCreated }: 
         accessKey: resp.accessKey,
         secretKey: resp.secretKey,
       });
-      queryClient.invalidateQueries([ACCESS_KEYS_QUERY_KEY, roleArn]);
+      queryClient.invalidateQueries({ queryKey: [ACCESS_KEYS_QUERY_KEY, roleArn] });
     },
     onError: (error: Error) => {
       showModalError(error.message || 'Failed to create access key');
