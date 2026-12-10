@@ -2,8 +2,8 @@ import { Icon, LargerText, SecondaryText, Stack, spacing, Wrap } from '@scality/
 
 import { Box, Button, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useIsMutating, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useIsMutating, useMutation, useQueryClient } from 'react-query';
 import { useTheme } from 'styled-components';
 import { notFalsyTypeGuard } from '../../../types/typeGuards';
 import { useCurrentAccount } from '../../DataServiceRoleProvider';

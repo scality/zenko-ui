@@ -1,6 +1,7 @@
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import { INSTANCE_ID } from '../../../js/mock/managementClientMSWHandlers';
+import { createTestQueryClient } from '../../utils/testQueryClient';
 import { TEST_API_BASE_URL } from '../../utils/testUtil';
 import type { ToolContext } from '../types';
 import { createAccountTool } from './createAccountTool';
@@ -46,5 +47,17 @@ describe('createAccountTool', () => {
     await createAccountTool.execute({ name: `  ${ACCOUNT_NAME}  `, email: `  ${ACCOUNT_EMAIL}  `, context }, undefined);
 
     expect(createdUser).toEqual({ userName: ACCOUNT_NAME, email: ACCOUNT_EMAIL });
+  });
+
+  it('refreshes the account list on the shell v5 client, which the panels read', async () => {
+    const queryClientV5 = createTestQueryClient();
+    const invalidateQueries = jest.spyOn(queryClientV5, 'invalidateQueries');
+
+    await createAccountTool.execute(
+      { name: ACCOUNT_NAME, email: ACCOUNT_EMAIL, context: { ...context, queryClientV5 } },
+      undefined,
+    );
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['WebIdentityRoles'] });
   });
 });

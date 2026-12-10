@@ -15,7 +15,7 @@ jest.mock('../../../js/mutations', () => ({
   ...jest.requireActual('../../../js/mutations'),
   useToggleTLSVerificationMutation: jest.fn(() => ({
     mutate: jest.fn(),
-    isLoading: false,
+    isPending: false,
   })),
 }));
 

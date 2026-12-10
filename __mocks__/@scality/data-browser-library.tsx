@@ -6,9 +6,17 @@ import React from 'react';
  *
  * This mock is necessary because:
  * 1. The library uses ESM modules which Jest 27 has limited support for
- * 2. The library uses @tanstack/react-query v5 while this project uses react-query v3
- * 3. Following unit testing best practices: mock external dependencies to isolate tests
+ * 2. Following unit testing best practices: mock external dependencies to isolate tests
  */
+
+export class EnhancedS3Error extends Error {
+  constructor(message: string, name: string) {
+    super(message);
+    this.name = name;
+  }
+}
+
+export const isEnhancedS3Error = (error: unknown): error is EnhancedS3Error => error instanceof EnhancedS3Error;
 
 export const DataBrowserProvider = ({
   children,

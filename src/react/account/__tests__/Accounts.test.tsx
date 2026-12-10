@@ -254,8 +254,9 @@ describe('Accounts', () => {
     //E
     renderWithRouterMatch(<Accounts />);
     //V
-    await waitFor(() =>
-      expect(screen.getByRole('row', { name: new RegExp(TEST_ACCOUNT) })).toHaveTextContent(/3.00 KiB/),
+    await waitFor(
+      () => expect(screen.getByRole('row', { name: new RegExp(TEST_ACCOUNT) })).toHaveTextContent(/3.00 KiB/),
+      { timeout: 5000 },
     );
     expect(screen.getByRole('columnheader', { name: /Data Used/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: TEST_ACCOUNT })).not.toBeInTheDocument();

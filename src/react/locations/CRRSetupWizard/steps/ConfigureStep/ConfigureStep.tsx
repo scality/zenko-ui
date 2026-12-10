@@ -127,12 +127,11 @@ export const ConfigureStep = () => {
     if (!reusedDestinationAccount) return null;
     const buckets = destinationBuckets.data ?? [];
     return toAccountBuckets(
-      // react-query 3 has no paused fetch: its loading state is the pending one.
-      { isPending: destinationBuckets.isLoading, isError: destinationBuckets.isError },
+      { isPending: destinationBuckets.isPending, isError: destinationBuckets.isError },
       buckets.map((bucket) => bucket.name),
       buckets.filter((bucket) => bucket.objectLockEnabled === false).map((bucket) => bucket.name),
     );
-  }, [reusedDestinationAccount, destinationBuckets.data, destinationBuckets.isLoading, destinationBuckets.isError]);
+  }, [reusedDestinationAccount, destinationBuckets.data, destinationBuckets.isPending, destinationBuckets.isError]);
   const canContinue = isValid && isConnected && resolveStatus === 'resolvable';
 
   return (
@@ -148,7 +147,7 @@ export const ConfigureStep = () => {
               type="submit"
               variant="primary"
               label="Continue"
-              isLoading={verify.isLoading}
+              isLoading={verify.isPending}
               disabled={!canContinue}
               icon={<Icon name="Arrow-right" />}
             />
@@ -162,7 +161,7 @@ export const ConfigureStep = () => {
           link="/artesca/docs/data_management/location_management/add_a_crr_location.html"
           linkText="Learn more"
         />
-        <DestinationConnectionSection isConnecting={verify.isLoading} onConnect={onConnect} isConnected={isConnected} />
+        <DestinationConnectionSection isConnecting={verify.isPending} onConnect={onConnect} isConnected={isConnected} />
         <SourceSection />
         <DestinationAccountSection
           isConnected={isConnected}

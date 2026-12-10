@@ -3,8 +3,8 @@ import { ConstrainedText, FormattedDateTime, Icon, Modal, spacing, Wrap } from '
 import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
 import { Box, CopyButton } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate, useShellHooks } from '@scality/module-federation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
 import styled from 'styled-components';
 import type { Account } from '../../../../types/account';
 import { notFalsyTypeGuard } from '../../../../types/typeGuards';
@@ -107,7 +107,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
         show={isModalOpened}
         cancel={() => setIsModalOpened(false)}
         approve={() => deleteMutation.mutate()}
-        isLoading={deleteMutation.isLoading || refetchLocationsEndpointsMutation.isLoading}
+        isLoading={deleteMutation.isPending || refetchLocationsEndpointsMutation.isPending}
         titleText={`Are you sure you want to delete account: ${account.Name} ?`}
       />
       <Button

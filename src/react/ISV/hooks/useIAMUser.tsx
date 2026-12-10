@@ -1,8 +1,7 @@
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { useMutation, useQuery } from 'react-query';
 import { useAssumeRoleQuery } from '../../DataServiceRoleProvider';
 import { useIAMClient } from '../../IAMProvider';
-import { toLoadStatus } from '../../utils/queryStatus';
 
 export interface IAMUser {
   id: string;
@@ -76,6 +75,6 @@ export const useIAMUser = ({ IAMUserName, onIAMUsersLoaded, onShouldGenerateKey 
       })) ?? [],
     getIAMUsersMutation: mutation,
     accessKeys: accessKeysData?.activeKeys.map((key) => key.AccessKeyId) ?? null,
-    accessKeysStatus: toLoadStatus(accessKeysQuery),
+    accessKeysStatus: accessKeysQuery.status,
   } as const;
 };

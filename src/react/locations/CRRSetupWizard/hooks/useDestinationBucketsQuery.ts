@@ -1,5 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { listDestinationBuckets } from '../api/crrConfiguratorClient';
 import type { ListBucketsRequestBody } from '../api/types';
 

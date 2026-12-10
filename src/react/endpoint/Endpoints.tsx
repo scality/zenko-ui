@@ -4,7 +4,6 @@ import { useLocationsAndEndpoints } from '../next-architecture/domain/business/a
 import { useLocationsEndpointsAdapter } from '../next-architecture/ui/LocationsEndpointsAdapterProvider';
 import { useConfig } from '../next-architecture/ui/ConfigProvider';
 import EndpointList from './EndpointList';
-import { isAwaitingData } from '../utils/queryStatus';
 
 const Endpoints = () => {
   const locationsEndpointsAdapter = useLocationsEndpointsAdapter();
@@ -14,7 +13,7 @@ const Endpoints = () => {
 
   const { basePath } = useConfig();
 
-  if (isAwaitingData(status)) {
+  if (status === 'pending') {
     return (
       <Loader centered size="massive">
         <>Loading Data Services...</>

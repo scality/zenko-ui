@@ -1,5 +1,5 @@
+import { useMutation } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { useMutation } from 'react-query';
 import type { ApiError } from '../../../types/actions';
 import { useErrorHandler } from '../../ErrorProvider';
 import { useInstanceStatusQuery } from '../../queries/instanceStatusQuery';

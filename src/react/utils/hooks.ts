@@ -1,4 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import { getRolesForWebIdentity } from '../../js/IAMClient';
@@ -171,7 +172,7 @@ export const useAccounts = (
       staleTime: Infinity,
       refetchOnMount: false,
       refetchOnWindowFocus: false,
-      keepPreviousData: true,
+      placeholderData: keepPreviousData,
       onUnmountOrSettled: (_, error) => {
         if (!error) {
           notifyEnd();

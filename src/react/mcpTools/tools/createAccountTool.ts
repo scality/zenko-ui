@@ -39,7 +39,7 @@ export const createAccountTool = {
     // useAccountsLocationsEndpointsAdapter → ['WebIdentityRoles'] (see
     // src/react/utils/hooks.ts:195 — same key ISVApplyActions invalidates).
     // No separate ['accounts'] key in this codebase.
-    ctx.queryClient?.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
+    ctx.queryClientV5?.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
     return result;
   },
 };

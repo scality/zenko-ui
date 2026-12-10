@@ -119,7 +119,7 @@ describe('useImportDestinationCertificateMutation', () => {
       result.current.mutate({ certificate: CERT });
     });
     await advance(500);
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.isPending).toBe(true);
     expect(result.current.isSuccess).toBe(false);
 
     await advance(5000, 500);
@@ -170,7 +170,7 @@ describe('useImportDestinationCertificateMutation', () => {
     await advance(4500, 500);
     expect(gets).toBeGreaterThanOrEqual(4);
     expect(result.current.isSuccess).toBe(false);
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.isPending).toBe(true);
 
     await advance(10_000, 500);
     expect(result.current.isSuccess).toBe(true);
@@ -193,7 +193,7 @@ describe('useImportDestinationCertificateMutation', () => {
       result.current.mutate({ certificate: CERT });
     });
     await advance(240_000, 1000);
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.isPending).toBe(true);
 
     await advance(70_000, 1000);
     expect(result.current.isError).toBe(true);
@@ -208,7 +208,7 @@ describe('useImportDestinationCertificateMutation', () => {
       result.current.mutate({ certificate: CERT });
     });
     await advance(240_000, 1000);
-    expect(result.current.isLoading).toBe(true);
+    expect(result.current.isPending).toBe(true);
     expect(result.current.isError).toBe(false);
 
     await advance(70_000, 1000);

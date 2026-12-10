@@ -1,7 +1,6 @@
-import { QueryClient } from 'react-query';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import '../css/index.css';
 import { createRoot } from 'react-dom/client';
-import { QueryClientProvider } from '../QueryClientProvider';
 import FederableApp from './FederableApp';
 
 declare global {

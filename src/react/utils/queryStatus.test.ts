@@ -1,17 +1,4 @@
-import { isAwaitingData, toLoadStatus } from './queryStatus';
-
-describe('isAwaitingData', () => {
-  it('is true for the statuses of a query with no result yet, in react-query 3 and v5', () => {
-    expect(isAwaitingData('idle')).toBe(true);
-    expect(isAwaitingData('loading')).toBe(true);
-    expect(isAwaitingData('pending')).toBe(true);
-  });
-
-  it('is false once the query settled', () => {
-    expect(isAwaitingData('success')).toBe(false);
-    expect(isAwaitingData('error')).toBe(false);
-  });
-});
+import { toLoadStatus } from './queryStatus';
 
 describe('toLoadStatus', () => {
   it('keeps react-query 3 statuses unchanged', () => {

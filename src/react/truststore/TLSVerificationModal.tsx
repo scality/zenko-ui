@@ -1,7 +1,7 @@
 import { Banner, Checkbox, Icon, Modal, Stack, Text, useToast } from '@scality/core-ui';
 import { Box, Button } from '@scality/core-ui/dist/next';
+import { type MutationOptions, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { type MutationOptions, useQueryClient } from 'react-query';
 import { useToggleTLSVerificationMutation } from '../../js/mutations';
 import type { ApiError } from '../../types/actions';
 
@@ -45,7 +45,7 @@ const TLSVerificationModal = ({ isOpen, setIsOpen, isTLSVerificationActive, hasE
       handleCloseModal();
     },
   };
-  const { mutate: toggleTLSVerificationMutation, isLoading: isUpdatingTLSVerification } =
+  const { mutate: toggleTLSVerificationMutation, isPending: isUpdatingTLSVerification } =
     useToggleTLSVerificationMutation(hasEgress, toggleTLSVerificationMutationOptions);
   return (
     <Modal

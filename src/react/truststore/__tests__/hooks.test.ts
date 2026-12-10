@@ -1,8 +1,10 @@
 import type { ParsedCertificate } from '@scality/certchain';
 import { extractPemParts, parseCertificateFromPEM } from '@scality/certchain';
-import { waitFor } from '@testing-library/react';
+import { onlineManager, useQuery } from '@tanstack/react-query';
+import { act, renderHook as renderHookWithClient, waitFor } from '@testing-library/react';
 import { renderHook } from '@testing-library/react-hooks';
 import { useK8sSecretQueries } from '../../queries';
+import { createQueryWrapper } from '../../utils/testQueryClient';
 import {
   useParseBundleCertificates,
   useParseSecretCertificates,
@@ -238,7 +240,8 @@ describe('useParseBundleCertificates', () => {
 describe('useParseSecretCertificates', () => {
   it('should return empty array when extraCACerts is empty', () => {
     mockUseK8sSecretQueries.mockReturnValue({
-      status: 'loading',
+      status: 'pending',
+      fetchStatus: 'fetching',
       data: undefined,
       error: null,
       isLoading: true,
@@ -530,7 +533,8 @@ describe('useParseSecretCertificates', () => {
     ];
 
     mockUseK8sSecretQueries.mockReturnValue({
-      status: 'loading',
+      status: 'pending',
+      fetchStatus: 'fetching',
       data: undefined,
       error: null,
       isLoading: true,
@@ -868,5 +872,29 @@ describe('useParseSecretCertificates', () => {
 
     // Should only extract and query the secret certificates, not the bundle
     expect(mockUseK8sSecretQueries).toHaveBeenCalledWith(['test-secret-1', 'test-secret-2']);
+  });
+});
+
+describe('useParseSecretCertificates while the network is down', () => {
+  afterEach(() => onlineManager.setOnline(true));
+
+  it('keeps loading while the secret fetch waits for the network', async () => {
+    onlineManager.setOnline(false);
+    const fetchSecrets = jest.fn().mockResolvedValue([]);
+    mockUseK8sSecretQueries.mockImplementation(
+      () => useQuery({ queryKey: ['secret', ['test-secret']], queryFn: fetchSecrets }) as any,
+    );
+
+    const extraCACerts = [{ secretName: 'test-secret', secretAttributeName: 'ca.crt', index: 0 }];
+    const { result } = renderHookWithClient(() => useParseSecretCertificates(extraCACerts), {
+      wrapper: createQueryWrapper(),
+    });
+    await act(async () => {});
+
+    expect(fetchSecrets).not.toHaveBeenCalled();
+    expect(result.current.isLoading).toBe(true);
+
+    act(() => onlineManager.setOnline(true));
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
   });
 });

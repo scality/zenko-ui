@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react-hooks';
 import { ReactNode } from 'react';
-import type { UseMutationResult } from 'react-query';
+import type { UseMutationResult } from '@tanstack/react-query';
 import {
   ArtescaLibraryNotAvailable,
   useArtescaLibrary,

@@ -1,6 +1,6 @@
 import { Loader } from '@scality/core-ui/dist/components/loader/Loader.component';
 import { spacing } from '@scality/core-ui/dist/style/theme';
-import { useIsFetching } from 'react-query';
+import { useIsFetching } from '@tanstack/react-query';
 import styled from 'styled-components';
 
 // TODO: Re-enable Activity spinner after confirming display conditions.

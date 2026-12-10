@@ -1,11 +1,10 @@
 import { type Bucket, useBuckets } from '@scality/data-browser-library';
-import { useQuery, useQueryClient } from 'react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { IMetricsAdapter } from '../../next-architecture/adapters/metrics/IMetricsAdapter';
 import type { LatestUsedCapacity } from '../../next-architecture/domain/entities/metrics';
 import type { PromiseResult } from '../../next-architecture/domain/entities/promise';
 import { useMetricsAdapter } from '../../next-architecture/ui/MetricsAdapterProvider';
 import { useAuthGroups } from '../../utils/hooks';
-import { toLoadStatus } from '../../utils/queryStatus';
 
 export type BucketLatestUsedCapacityPromiseResult = {
   usedCapacity: PromiseResult<LatestUsedCapacity>;
@@ -54,7 +53,10 @@ export const useBucketMetrics = ({
     createBucketMetricsQuery(metricsAdapter, []).queryKey,
   );
 
-  if (!allBucketsMetricsQuery || toLoadStatus(allBucketsMetricsQuery) === 'loading') {
+  if (
+    !allBucketsMetricsQuery ||
+    (allBucketsMetricsQuery.status === 'pending' && allBucketsMetricsQuery.fetchStatus !== 'idle')
+  ) {
     return {
       usedCapacity: {
         status: 'loading',
