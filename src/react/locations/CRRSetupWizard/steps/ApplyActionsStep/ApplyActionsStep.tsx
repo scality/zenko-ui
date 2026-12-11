@@ -1,4 +1,4 @@
-import { Banner, ConstrainedText, Icon, Loader, Stack, Text } from '@scality/core-ui';
+import { Banner, ConstrainedText, Form, Icon, Loader, Stack, Text } from '@scality/core-ui';
 import { useStepper } from '@scality/core-ui/dist/components/steppers/Stepper.component';
 import { Button } from '@scality/core-ui/dist/next';
 import { useCreateBucket } from '@scality/data-browser-library';
@@ -17,7 +17,6 @@ import { queries, useListAccounts } from '../../../../next-architecture/domain/b
 import { useAccessibleAccountsAdapter } from '../../../../next-architecture/ui/AccessibleAccountsAdapterProvider';
 import { useInstanceId } from '../../../../next-architecture/ui/AuthProvider';
 import { useLocationsEndpointsAdapter } from '../../../../next-architecture/ui/LocationsEndpointsAdapterProvider';
-import { Form } from '../../../../ui-elements/CoreUIForm';
 import { ErrorText, StatusBox } from '../../../../ui-elements/status';
 import Table, * as T from '../../../../ui-elements/Table';
 import { SetupFailedError } from '../../api/crrConfiguratorClient';

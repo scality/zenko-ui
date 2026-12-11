@@ -12,7 +12,7 @@ import {
   type LocationAzureStorageQueueV1,
 } from '../../../js/managementClient/api';
 import { ColdStorageIconLabel } from '../../ui-elements/ColdStorageIcon';
-import { FormGroup, FormSection } from '../../ui-elements/CoreUIForm';
+import { FormGroup, FormSection } from '@scality/core-ui';
 import { LOCATION_EDITOR_FORCED_LABEL_WIDTH } from '../LocationEditor';
 import type { LocationDetailsFormProps } from '.';
 
