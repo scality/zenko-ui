@@ -1,11 +1,10 @@
-import { Icon, Stack, spacing } from '@scality/core-ui';
+import { Form, FormGroup, FormSection, Icon, Stack, spacing } from '@scality/core-ui';
 import { Button, CopyButton, Editor } from '@scality/core-ui/dist/next';
 import type { JSONSchema7 } from 'json-schema';
 import { type JSX, type MouseEvent, type SubmitEvent, useState } from 'react';
 import { type Control, Controller } from 'react-hook-form';
 import styled from 'styled-components';
 import policySchema from '../../../policyJsonSchema.json';
-import { Form, FormGroup, FormSection } from '../ui-elements/CoreUIForm';
 import { EDITOR_ASIDE_STACK_AT, FIELD_CONTENT_STRETCH } from '../ui-elements/responsive';
 
 const EditorRow = styled.div`

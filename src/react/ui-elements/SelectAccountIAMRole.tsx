@@ -1,4 +1,4 @@
-import { ToastProvider, useToast } from '@scality/core-ui';
+import { Form, FormGroup, FormSection, ToastProvider, useToast } from '@scality/core-ui';
 import { Select } from '@scality/core-ui/dist/next';
 import { ShellHooksProvider } from '@scality/module-federation';
 import type { IAM } from 'aws-sdk';
@@ -17,7 +17,6 @@ import {
 import { LocationsEndpointsAdapterProvider } from '../next-architecture/ui/LocationsEndpointsAdapterProvider';
 import { getListRolesQuery } from '../queries';
 import { regexArn, SCALITY_IAM_ROLES } from '../utils/hooks';
-import { Form, FormGroup, FormSection } from './CoreUIForm';
 
 export const extractAccountIdFromARN = (arn: string) => {
   return regexArn.exec(arn)?.groups?.account_id ?? '';
