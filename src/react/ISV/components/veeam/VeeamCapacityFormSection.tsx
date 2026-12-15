@@ -7,7 +7,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { useXcoreRuntimeConfig } from '../../../next-architecture/ui/ConfigProvider';
 import { unitChoices } from '../../constants';
 import { useCapacityUnit } from '../../hooks/useCapacityUnit';
-import { VeeamCapacityTooltip } from '../shared/PlatformTooltips';
+import { CapacityTooltip } from '../shared/PlatformTooltips';
 
 type XCoreConfig = {
   spec: {
@@ -59,7 +59,7 @@ export const VeeamCapacityFormSection = ({ autoFocusEnabled }: { autoFocusEnable
         label="Repository capacity"
         error={errors.capacity?.message?.toString() ?? ''}
         helpErrorPosition="bottom"
-        labelHelpTooltip={<VeeamCapacityTooltip />}
+        labelHelpTooltip={<CapacityTooltip />}
         content={
           <Stack direction="horizontal">
             <Input
