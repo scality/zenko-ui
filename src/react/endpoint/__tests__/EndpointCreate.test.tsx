@@ -1,7 +1,8 @@
 import { screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { rest } from 'msw';
 import { setupServer } from 'msw/node';
-import { getConfigOverlay, INSTANCE_ID } from '../../../js/mock/managementClientMSWHandlers';
+import { getConfigOverlay, getInstanceStatus, INSTANCE_ID } from '../../../js/mock/managementClientMSWHandlers';
 import { useArtescaLibrary } from '../../next-architecture/ui/ArtescaLibraryProvider';
 import { renderWithRouterMatch, selectClick, TEST_API_BASE_URL } from '../../utils/testUtil';
 import EndpointCreate from '../EndpointCreate';
@@ -81,5 +82,92 @@ describe('EndpointCreate', () => {
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Create/ })).toBeEnabled();
     });
+  });
+
+  describe('hostname', () => {
+    beforeEach(() => {
+      mockUseArtescaLibrary.mockReturnValue({
+        useArtescaPlusVeeamDefaultOrOpenMode: () => ({
+          artescaPlusVeeamDefaultOrOpenMode: 'open',
+          artescaPlusVeeamDefaultOrOpenModeStatus: 'success',
+        }),
+      });
+    });
+
+    it('should tell the user that hostnames must be lowercase', async () => {
+      renderWithRouterMatch(<EndpointCreate />);
+      await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
+
+      expect(screen.getByText('Must be lowercase. Uppercase letters are converted as you type.')).toBeInTheDocument();
+    });
+
+    it('should convert an uppercase hostname to lowercase while typing', async () => {
+      renderWithRouterMatch(<EndpointCreate />);
+      await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
+
+      const hostname = screen.getByRole('textbox', { name: /Hostname/i });
+      await userEvent.type(hostname, 'S3.Example.COM');
+
+      expect(hostname).toHaveValue('s3.example.com');
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /Create/ })).toBeEnabled();
+      });
+    });
+
+    it('should send the lowercase hostname to the API', async () => {
+      let createdEndpoint: { hostname: string; locationName: string } | undefined;
+      server.use(
+        getInstanceStatus(TEST_API_BASE_URL, INSTANCE_ID),
+        rest.post(`${TEST_API_BASE_URL}/api/v1/config/${INSTANCE_ID}/endpoint`, async (req, res, ctx) => {
+          createdEndpoint = req.body as { hostname: string; locationName: string };
+          return res(ctx.status(201), ctx.json(createdEndpoint));
+        }),
+      );
+      renderWithRouterMatch(<EndpointCreate />);
+      await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
+
+      await userEvent.type(screen.getByRole('textbox', { name: /Hostname/i }), 'S3.UPPERCASE.Example.com');
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: /Create/ })).toBeEnabled();
+      });
+      await userEvent.click(screen.getByRole('button', { name: /Create/ }));
+
+      await waitFor(() => {
+        expect(createdEndpoint?.hostname).toBe('s3.uppercase.example.com');
+      });
+    });
+
+    it.each([
+      'my_endpoint.example.com',
+      's3.example.com.',
+      '-s3.example.com',
+      's3..example.com',
+      'https://s3.example.com',
+      '*.s3.example.com',
+    ])('should reject the invalid hostname %s', async (invalidHostname) => {
+      renderWithRouterMatch(<EndpointCreate />);
+      await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
+
+      await userEvent.type(screen.getByRole('textbox', { name: /Hostname/i }), invalidHostname);
+
+      await waitFor(() => {
+        expect(screen.getByText(/"Hostname" must be a valid DNS name/)).toBeInTheDocument();
+      });
+      expect(screen.getByRole('button', { name: /Create/ })).toBeDisabled();
+    });
+
+    it.each(['s3.example.com', 'storage001', 'zenko-cloudserver-replicator'])(
+      'should accept the valid hostname %s',
+      async (validHostname) => {
+        renderWithRouterMatch(<EndpointCreate />);
+        await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
+
+        await userEvent.type(screen.getByRole('textbox', { name: /Hostname/i }), validHostname);
+
+        await waitFor(() => {
+          expect(screen.getByRole('button', { name: /Create/ })).toBeEnabled();
+        });
+      },
+    );
   });
 });
