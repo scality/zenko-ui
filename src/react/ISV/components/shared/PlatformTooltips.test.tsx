@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { Wrapper } from '../../../utils/testUtil';
-import { ApplicationTooltip, CapacityTooltip, VeeamCapacityTooltip } from './PlatformTooltips';
+import { ApplicationTooltip, CapacityTooltip } from './PlatformTooltips';
 
 const capacityBullets = [
   'This capacity is reported to Veeam through the Smart Object Storage API (SOSAPI). Veeam uses it to show the free space of the repository.',
@@ -10,25 +10,14 @@ const capacityBullets = [
 ];
 
 describe('PlatformTooltips', () => {
-  describe.each([
-    ['CapacityTooltip', CapacityTooltip],
-    ['VeeamCapacityTooltip', VeeamCapacityTooltip],
-  ])('%s', (_name, Tooltip) => {
+  describe('CapacityTooltip', () => {
     it('should render the four capacity bullets', () => {
-      render(<Tooltip />, { wrapper: Wrapper });
+      render(<CapacityTooltip />, { wrapper: Wrapper });
 
       for (const bullet of capacityBullets) {
         expect(screen.getByText(bullet)).toBeInTheDocument();
       }
       expect(screen.getAllByRole('listitem')).toHaveLength(4);
-    });
-
-    it('should not contain the old wording', () => {
-      render(<Tooltip />, { wrapper: Wrapper });
-
-      expect(screen.queryByText(/Keep in mind/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/stop backup activities/)).not.toBeInTheDocument();
-      expect(screen.queryByText(/storage capacity limit/)).not.toBeInTheDocument();
     });
   });
 

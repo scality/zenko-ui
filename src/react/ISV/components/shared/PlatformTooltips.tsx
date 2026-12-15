@@ -92,18 +92,13 @@ export const CapacityTooltip = () => (
       warns when free space drops below its notification threshold (10% by default).
     </ListItem>
     <ListItem>
-      {
-        'On ARTESCA+, when the assistant creates the Veeam repository, Veeam "Limit object storage consumption" is also set to this value, rounded up to the next whole TB or PB. Once this limit is reached, Veeam lets running jobs finish and does not start new ones.'
-      }
+      On ARTESCA+, when the assistant creates the Veeam repository, Veeam "Limit object storage consumption" is also set
+      to this value, rounded up to the next whole TB or PB. Once this limit is reached, Veeam lets running jobs finish
+      and does not start new ones.
     </ListItem>
     <ListItem>Prefilled at 80% of the ARTESCA platform's capacity (recommended).</ListItem>
   </ul>
 );
-
-/**
- * Alias of CapacityTooltip (used in VeeamCapacityFormSection)
- */
-export const VeeamCapacityTooltip = CapacityTooltip;
 
 /**
  * Application selector tooltip for Veeam VBO

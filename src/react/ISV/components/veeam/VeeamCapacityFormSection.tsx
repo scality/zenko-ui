@@ -9,7 +9,7 @@ import { FormGroup, FormSection } from '../../../ui-elements/CoreUIForm';
 import { FIELD_CONTENT_STRETCH } from '../../../ui-elements/responsive';
 import { unitChoices } from '../../constants';
 import { useCapacityUnit } from '../../hooks/useCapacityUnit';
-import { VeeamCapacityTooltip } from '../shared/PlatformTooltips';
+import { CapacityTooltip } from '../shared/PlatformTooltips';
 
 type XCoreConfig = {
   spec: {
@@ -61,7 +61,7 @@ export const VeeamCapacityFormSection = ({ autoFocusEnabled }: { autoFocusEnable
         label="Repository capacity"
         error={errors.capacity?.message?.toString() ?? ''}
         helpErrorPosition="bottom"
-        labelHelpTooltip={<VeeamCapacityTooltip />}
+        labelHelpTooltip={<CapacityTooltip />}
         content={
           <Stack direction="horizontal" style={FIELD_CONTENT_STRETCH}>
             <Input
