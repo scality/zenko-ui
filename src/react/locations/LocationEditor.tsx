@@ -85,6 +85,19 @@ const makeLabel = (locationType: LocationTypeKey) => {
   return details.name;
 };
 
+function getDelayMessage(isApplying: boolean, editingExisting: boolean): string {
+  if (isApplying && editingExisting) {
+    return 'Changes saved. Expect some delay (up to a few minutes)—the changes are being applied to the platform. Keep this page open.';
+  }
+  if (isApplying) {
+    return 'Location saved. Expect some delay (up to a few minutes)—the location is being applied to the platform. Keep this page open.';
+  }
+  if (editingExisting) {
+    return 'Expect some delay (up to a few minutes)—saving the changes takes time. Keep this page open.';
+  }
+  return 'Expect some delay (up to a few minutes)—creating the location takes time. Keep this page open.';
+}
+
 function LocationEditor() {
   const navigate = useNavigate();
   const { locationName } = useParams<{ locationName: string }>();
@@ -257,13 +270,7 @@ function LocationEditor() {
     displayErrorMessage = `Could not save: ${errorMessage}`;
   }
 
-  const delayMessage = isApplying
-    ? editingExisting
-      ? 'Changes saved. Expect some delay (up to a few minutes)—the changes are being applied to the platform. Keep this page open.'
-      : 'Location saved. Expect some delay (up to a few minutes)—the location is being applied to the platform. Keep this page open.'
-    : editingExisting
-      ? 'Expect some delay (up to a few minutes)—saving the changes takes time. Keep this page open.'
-      : 'Expect some delay (up to a few minutes)—creating the location takes time. Keep this page open.';
+  const delayMessage = getDelayMessage(isApplying, editingExisting);
 
   const locationTypeKey = getLocationTypeKey(location);
 
