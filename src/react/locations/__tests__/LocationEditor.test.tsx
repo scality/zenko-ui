@@ -1,10 +1,17 @@
 import { render, screen, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import type { ReactElement } from 'react';
 import { getConfigOverlay, getInstanceStatus, INSTANCE_ID } from '../../../js/mock/managementClientMSWHandlers';
 import { mockOffsetSize, selectClick, TEST_API_BASE_URL, testRender, Wrapper } from '../../utils/testUtil';
 import LocationEditor, { buildLocationTypeOptions } from '../LocationEditor';
+
+let mockRouteParams: { locationName?: string } = {};
+jest.mock('react-router', () => ({
+  ...jest.requireActual('react-router'),
+  useParams: () => mockRouteParams,
+}));
 
 jest.setTimeout(60_000);
 const server = setupServer(
@@ -16,7 +23,10 @@ beforeAll(() => {
   server.listen();
   mockOffsetSize(2000, 2000);
 });
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  mockRouteParams = {};
+});
 afterAll(() => server.close());
 
 const generateMockLocations = (count: number) => {
@@ -116,6 +126,107 @@ describe('LocationEditor', () => {
     await waitFor(() => {
       const dangerText = screen.getByText(/This instance has already 12 storage locations/i);
       expect(dangerText).toBeInTheDocument();
+    });
+  });
+
+  describe('apply delay message', () => {
+    const locationUrl = `${TEST_API_BASE_URL}/api/v1/config/${INSTANCE_ID}/location`;
+    let runningConfigurationVersion = 1;
+
+    const savedLocation = { name: 'my-local', locationType: 'location-file-v1', objectId: 'id-1', details: {} };
+
+    const useInstanceStatusVersion = () => {
+      runningConfigurationVersion = 1;
+      server.use(
+        rest.get(`${TEST_API_BASE_URL}/api/v1/instance/${INSTANCE_ID}/status`, (_, res, ctx) =>
+          res(
+            ctx.json({
+              state: {
+                capabilities: { locationTypeHyperdriveV2: true },
+                lastSeen: new Date().toISOString(),
+                serverVersion: '1.0.0',
+                runningConfigurationVersion,
+              },
+              metrics: {},
+            }),
+          ),
+        ),
+      );
+    };
+
+    const fillAndCreate = async () => {
+      await waitForElementToBeRemoved(() => selectors.loadingLocation());
+      await userEvent.type(screen.getByRole('textbox', { name: /location name/i }), 'my-local');
+      await selectClick(selectors.selectLocationType());
+      await userEvent.click(selectors.optionLocationType('Storage Service for ARTESCA'));
+      await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+    };
+
+    it('should warn that creating the location takes time before the response', async () => {
+      useInstanceStatusVersion();
+      setupLocations(0);
+      let releasePost: () => void = () => {};
+      const postGate = new Promise<void>((resolve) => {
+        releasePost = resolve;
+      });
+      server.use(
+        rest.post(locationUrl, async (_, res, ctx) => {
+          await postGate;
+          return res(ctx.status(201), ctx.json(savedLocation));
+        }),
+      );
+
+      testRender(<LocationEditor />);
+      await fillAndCreate();
+
+      expect(await screen.findByText(/creating the location takes time/)).toBeInTheDocument();
+      expect(screen.queryByText(/Location saved\. Expect some delay/)).toBeNull();
+      expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled();
+      releasePost();
+    });
+
+    it('should show the applying message after the location is created and hide it once the version is bumped', async () => {
+      useInstanceStatusVersion();
+      setupLocations(0);
+      server.use(rest.post(locationUrl, (_, res, ctx) => res(ctx.status(201), ctx.json(savedLocation))));
+
+      testRender(<LocationEditor />);
+      await fillAndCreate();
+
+      expect(await screen.findByText(/Location saved\. Expect some delay/)).toBeInTheDocument();
+      expect(screen.queryByText(/creating the location takes time/)).toBeNull();
+      expect(screen.getByRole('button', { name: /applying/i })).toBeDisabled();
+
+      runningConfigurationVersion = 2;
+
+      await waitFor(() => {
+        expect(screen.queryByText(/Location saved\. Expect some delay/)).toBeNull();
+      });
+    });
+
+    it('should show the applying message after the location is edited and hide it once the version is bumped', async () => {
+      useInstanceStatusVersion();
+      mockRouteParams = { locationName: 'my-local' };
+      server.use(
+        rest.get(`${TEST_API_BASE_URL}/api/v1/config/overlay/view/${INSTANCE_ID}`, (_, res, ctx) =>
+          res(ctx.json({ locations: { 'my-local': savedLocation }, users: [], endpoints: [] })),
+        ),
+        rest.put(`${locationUrl}/my-local`, (_, res, ctx) => res(ctx.status(201), ctx.json(savedLocation))),
+      );
+
+      testRender(<LocationEditor />);
+      await waitForElementToBeRemoved(() => selectors.loadingLocation());
+      await userEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
+
+      expect(await screen.findByText(/Changes saved\. Expect some delay/)).toBeInTheDocument();
+      expect(screen.queryByText(/saving the changes takes time/)).toBeNull();
+      expect(screen.getByRole('button', { name: /applying/i })).toBeDisabled();
+
+      runningConfigurationVersion = 2;
+
+      await waitFor(() => {
+        expect(screen.queryByText(/Changes saved\. Expect some delay/)).toBeNull();
+      });
     });
   });
 });
