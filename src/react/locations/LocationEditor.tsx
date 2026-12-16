@@ -182,6 +182,8 @@ function LocationEditor() {
   }, [waiterStatus]);
 
   const loading = createLocationMutation.isLoading || updateLocationMutation.isLoading || waiterStatus === 'waiting';
+  const isApplying =
+    waiterStatus === 'waiting' && (createLocationMutation.isSuccess || updateLocationMutation.isSuccess);
 
   const cancel = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (e) {
@@ -255,6 +257,14 @@ function LocationEditor() {
     displayErrorMessage = `Could not save: ${errorMessage}`;
   }
 
+  const delayMessage = isApplying
+    ? editingExisting
+      ? 'Changes saved. Expect some delay (up to a few minutes)—the changes are being applied to the platform. Keep this page open.'
+      : 'Location saved. Expect some delay (up to a few minutes)—the location is being applied to the platform. Keep this page open.'
+    : editingExisting
+      ? 'Expect some delay (up to a few minutes)—saving the changes takes time. Keep this page open.'
+      : 'Expect some delay (up to a few minutes)—creating the location takes time. Keep this page open.';
+
   const locationTypeKey = getLocationTypeKey(location);
 
   if (status === 'loading' || status === 'idle') {
@@ -277,6 +287,15 @@ function LocationEditor() {
           </Banner>
         )
       }
+      leftActions={
+        loading && !displayErrorMessage ? (
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <Banner variant="warning" icon={<Icon color="statusWarning" name="Exclamation-circle" />}>
+              {delayMessage}
+            </Banner>
+          </div>
+        ) : undefined
+      }
       rightActions={
         <Stack gap="r16">
           <Button type="button" variant="outline" disabled={loading} onClick={cancel} label="Cancel" />
@@ -287,7 +306,7 @@ function LocationEditor() {
             icon={loading ? <LoaderCoreUI size="small" /> : locationEditing && <Icon name="Save" />}
             disabled={disable || loading || !isLocationExists(location.locationType)}
             onClick={save}
-            label={loading ? 'Saving...' : locationEditing ? 'Save Changes' : 'Create'}
+            label={isApplying ? 'Applying...' : loading ? 'Saving...' : locationEditing ? 'Save Changes' : 'Create'}
           />
         </Stack>
       }
