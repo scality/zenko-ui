@@ -13,7 +13,6 @@ import { useLocationsEndpointsAdapter } from '../next-architecture/ui/LocationsE
 import { TOOLTIP_ARTESCA_PLUS_VEEAM_DEFAULT_MODE } from '../next-architecture/ui/ArtescaLibraryProvider';
 import { useInstanceId } from '../next-architecture/ui/AuthProvider';
 import { useArtescaPlusVeeamMode } from './hooks';
-import { isAwaitingData } from '../utils/queryStatus';
 
 const BannerMessageList = styled.ul`
   margin: ${spacing.r8} 0;
@@ -50,7 +49,7 @@ function EndpointCreate() {
     });
   const createEndpointMutation = useCreateEndpointMutation();
   const instanceId = useInstanceId();
-  const loading = isAwaitingData(status);
+  const loading = status === 'pending';
   const {
     setReferenceVersion,
     waitForRunningConfigurationVersionToBeUpdated,
@@ -99,7 +98,7 @@ function EndpointCreate() {
       rightActions={
         <Stack gap="r16">
           <Button
-            disabled={createEndpointMutation.isLoading || waiterStatus === 'waiting'}
+            disabled={createEndpointMutation.isPending || waiterStatus === 'waiting'}
             id="cancel-btn"
             variant="outline"
             onClick={handleCancel}
@@ -109,7 +108,7 @@ function EndpointCreate() {
           <Button
             disabled={!isValid || artescaPlusVeeamDefaultOrOpenMode === 'default'}
             isLoading={
-              createEndpointMutation.isLoading ||
+              createEndpointMutation.isPending ||
               waiterStatus === 'waiting' ||
               artescaPlusVeeamDefaultOrOpenModeStatus === 'loading' ||
               loading
@@ -121,7 +120,7 @@ function EndpointCreate() {
             id="create-endpoint-btn"
             variant="primary"
             onClick={handleSubmit(onSubmit)}
-            label={createEndpointMutation.isLoading || waiterStatus === 'waiting' ? 'Creating...' : 'Create'}
+            label={createEndpointMutation.isPending || waiterStatus === 'waiting' ? 'Creating...' : 'Create'}
           />
         </Stack>
       }

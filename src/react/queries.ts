@@ -1,4 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import type { AWSError } from 'aws-sdk';
 import type {
   AccessKeyMetadata,
@@ -15,7 +16,6 @@ import type {
   User,
 } from 'aws-sdk/clients/iam';
 import { useMemo } from 'react';
-import { type QueryOptions, useQuery } from 'react-query';
 import type IAMClient from '../js/IAMClient';
 import { getAccountSeeds } from '../js/vault';
 import { useDeployedMetalk8sInstances } from './next-architecture/ui/ConfigProvider';
@@ -145,7 +145,7 @@ export const getAccountSeedsQuery = (basePath: string) => ({
   queryFn: () => getAccountSeeds(basePath),
 });
 
-export const getZenkoCRQuery = (): QueryOptions<ZenkoCR> => {
+export const getZenkoCRQuery = () => {
   const { useAuth } = useShellHooks();
   const { getToken } = useAuth();
   const { useConfigRetriever } = useShellHooks();
@@ -161,7 +161,7 @@ export const getZenkoCRQuery = (): QueryOptions<ZenkoCR> => {
       return url + '/apis/zenko.io/v1alpha2/namespaces/zenko/zenkos/artesca-data';
     }
   };
-  return {
+  return queryOptions<ZenkoCR>({
     queryKey: ['zenkoCR'],
     queryFn: async () => {
       return fetch(getURL(instances), {
@@ -174,7 +174,7 @@ export const getZenkoCRQuery = (): QueryOptions<ZenkoCR> => {
         return await res.json();
       });
     },
-  };
+  });
 };
 
 export const useK8sSecretQueries = (secretNames: string[]) => {

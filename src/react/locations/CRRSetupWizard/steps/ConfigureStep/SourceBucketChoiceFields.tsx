@@ -5,6 +5,7 @@ import {
   useGetBucketObjectLockConfiguration,
   useIsBucketEmpty,
 } from '@scality/data-browser-library';
+import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { useTheme } from 'styled-components';
@@ -77,6 +78,7 @@ const ListedSourceBuckets = ({ roleArn }: { roleArn: string }) => {
 
 export const SourceBucketChoiceFields = ({ accountName }: { accountName: string | null }) => {
   const theme = useTheme();
+  const queryClient = useQueryClient();
   const { getQuery } = useAssumeRoleQuery();
   const { getS3Config } = useS3ConfigFromAssumeRoleResult();
   const accessibleAccountsAdapter = useAccessibleAccountsAdapter();
@@ -109,7 +111,7 @@ export const SourceBucketChoiceFields = ({ accountName }: { accountName: string 
   });
 
   return (
-    <DataBrowserProvider getS3Config={getSourceS3Config} theme={theme} enableDevtools={false}>
+    <DataBrowserProvider getS3Config={getSourceS3Config} theme={theme} enableDevtools={false} queryClient={queryClient}>
       <ListedSourceBuckets roleArn={roleArn} />
     </DataBrowserProvider>
   );

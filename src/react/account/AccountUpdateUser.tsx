@@ -1,11 +1,11 @@
 import { joiResolver } from '@hookform/resolvers/joi';
 import { Banner, Form, FormGroup, FormSection, Icon, Stack } from '@scality/core-ui';
 import { Button, Input } from '@scality/core-ui/dist/next';
+import { type InfiniteData, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ListUsersResponse } from 'aws-sdk/clients/iam';
 import Joi from 'joi';
 import { type MouseEvent, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { type InfiniteData, useMutation, useQueryClient } from 'react-query';
 import { useNavigate, useParams } from 'react-router';
 import { notFalsyTypeGuard } from '../../types/typeGuards';
 import { useComponentError, useModalError } from '../ErrorProvider';
@@ -73,7 +73,7 @@ const AccountUpdateUser = () => {
   const { componentError, clearComponentError } = useComponentError();
   const hasError = !!componentError;
   const errorMessage = componentError;
-  const loading = updateUserMutation.isLoading;
+  const loading = updateUserMutation.isPending;
 
   const onSubmit = ({ name }: { name: string }) => {
     clearServerError();

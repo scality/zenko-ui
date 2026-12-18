@@ -1,5 +1,5 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { IAM } from 'aws-sdk';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useDataServiceRole } from '../../../DataServiceRoleProvider';
 import { useIAMClient } from '../../../IAMProvider';
 

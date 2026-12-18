@@ -1,9 +1,9 @@
 import { useCreateBucket, useGetBucketVersioning, useSetBucketVersioning } from '@scality/data-browser-library';
+import { useMutation } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
-import { useMutation } from 'react-query';
 import { mockShellHooks, Wrapper } from '../../../../utils/testUtil';
 import { problemMessage } from '../../api/problemCopy';
 import { useAssumeSourceRoleMutation } from '../../hooks/useAssumeSourceRoleMutation';

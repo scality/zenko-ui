@@ -5,7 +5,7 @@ import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import Joi from 'joi';
 import type { MouseEventHandler } from 'react';
 import { useForm } from 'react-hook-form';
-import { useQueryClient } from 'react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router';
 import { useCreateAccountMutation } from '../../js/mutations';
 import { useSetAssumedRole } from '../DataServiceRoleProvider';
@@ -56,7 +56,7 @@ function AccountCreate() {
   });
   const createAccountMutation = useCreateAccountMutation();
 
-  const loading = createAccountMutation.isLoading || refetchLocationsEndpointsMutation.isLoading;
+  const loading = createAccountMutation.isPending || refetchLocationsEndpointsMutation.isPending;
   const hasError = createAccountMutation.isError || refetchLocationsEndpointsMutation.isError;
   const errorMessage =
     //@ts-expect-error fix this when you are working on it

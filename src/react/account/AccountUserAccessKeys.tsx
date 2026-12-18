@@ -14,8 +14,8 @@ import {
 } from '@scality/core-ui';
 import { Box, Button, CopyButton, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
 import { Route, useLocation, useParams } from 'react-router';
 import type { Column } from 'react-table';
 import { useTheme } from 'styled-components';

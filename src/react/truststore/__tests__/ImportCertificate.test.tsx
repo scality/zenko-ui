@@ -20,7 +20,7 @@ jest.mock('../../next-architecture/ui/ConfigProvider', () => ({
 const mockMutate = jest.fn();
 const mockMutationResult = {
   mutate: mockMutate,
-  isLoading: false,
+  isPending: false,
   isIdle: true,
   isSuccess: false,
   isError: false,

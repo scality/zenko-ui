@@ -14,7 +14,6 @@ import { useSearchParams } from 'react-router';
 import { useListAccounts } from '../../next-architecture/domain/business/accounts';
 import type { Account } from '../../next-architecture/domain/entities/account';
 import { useAccessibleAccountsAdapter } from '../../next-architecture/ui/AccessibleAccountsAdapterProvider';
-import { toLoadStatus } from '../../utils/queryStatus';
 import type { FormData, ISVPlatform } from '../engine/types';
 import { type IAMUser, useIAMUser } from '../hooks/useIAMUser';
 
@@ -36,7 +35,7 @@ type ISVFormContextValue = {
   iamUsersStatus: 'idle' | 'loading' | 'success' | 'error';
   fetchIAMUsers: (roleArn: string | undefined) => void;
   accessKeys: string[];
-  accessKeysStatus: 'idle' | 'loading' | 'success' | 'error';
+  accessKeysStatus: 'pending' | 'success' | 'error';
 
   // Accordion state (for IAM section)
   isAccordionExpanded: boolean;
@@ -107,7 +106,7 @@ export const ISVFormProvider = ({ platform, formMethods, children }: ISVFormProv
     },
   });
 
-  const iamUsersStatus = toLoadStatus(getIAMUsersMutation);
+  const iamUsersStatus = getIAMUsersMutation.status === 'pending' ? 'loading' : getIAMUsersMutation.status;
 
   // Compute duplicate flags — only fire when the user has actually interacted
   // with the field (dirtyFields) to avoid false positives on initial mount or
@@ -187,7 +186,7 @@ export const ISVFormProvider = ({ platform, formMethods, children }: ISVFormProv
       !paramsAccountName ||
       accountNameType !== 'existing' ||
       accounts.length === 0 ||
-      getIAMUsersMutation.status === 'loading'
+      getIAMUsersMutation.status === 'pending'
     ) {
       return;
     }

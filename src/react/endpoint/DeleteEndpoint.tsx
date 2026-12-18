@@ -1,7 +1,7 @@
 import { Icon } from '@scality/core-ui';
 import { useShellHooks } from '@scality/module-federation';
 import { useEffect, useState } from 'react';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useWaitForRunningConfigurationVersionToBeUpdated } from '../../js/mutations';
 import { notFalsyTypeGuard } from '../../types/typeGuards';
 import { useManagementClient } from '../ManagementProvider';
@@ -63,7 +63,7 @@ export const DeleteEndpoint = ({ hostname, disabled }: { hostname: string; disab
         show={isConfirmDeleteOpen}
         cancel={() => setIsConfirmDeleteOpen(false)}
         approve={handleDeleteApprove}
-        isLoading={deleteEndpointMutation.isLoading || waiterStatus === 'waiting'}
+        isLoading={deleteEndpointMutation.isPending || waiterStatus === 'waiting'}
         titleText={`Are you sure you want to delete Data Service: ${hostname} ?`}
       />
       <T.ActionButton

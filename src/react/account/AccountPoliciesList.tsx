@@ -1,9 +1,9 @@
 import { ConstrainedText, FormattedDateTime, Icon, IconHelp, spacing } from '@scality/core-ui';
 import { Box, Button, CopyButton } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ListPoliciesResponse, Policy } from 'aws-sdk/clients/iam';
 import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import type { CoreUIColumn } from 'react-table';
 import type IAMClient from '../../js/IAMClient';
 import type { ApiError } from '../../types/actions';
@@ -20,7 +20,6 @@ import {
 } from '../ui-elements/responsive';
 import { errorParser } from '../utils';
 import type { AWS_PAGINATED_ENTITIES } from '../utils/IAMhooks';
-import { isAwaitingData } from '../utils/queryStatus';
 import AwsPaginatedResourceTable from './AwsPaginatedResourceTable';
 
 const EditButton = ({
@@ -64,7 +63,7 @@ const EditButton = ({
               width: '16.5rem',
             },
             overlay:
-              isAwaitingData(status) || !data
+              status === 'pending' || !data
                 ? 'Disabled while loading...'
                 : !isLatestVersionTheDefaultOne
                   ? 'The latest version of the policy is not the default one, hence editing of the policy is disabled in the UI. Please use a S3 API client to edit the versions of this policy.'
@@ -77,7 +76,7 @@ const EditButton = ({
         <Button
           size="inline"
           iconOnly={ROW_ACTION_ICON_ONLY_BELOW}
-          disabled={isAwaitingData(status) || status === 'error' || !data || !isLatestVersionTheDefaultOne}
+          disabled={status === 'pending' || status === 'error' || !data || !isLatestVersionTheDefaultOne}
           variant="secondary"
           label="Edit"
           icon={<Icon name="Pen" />}
@@ -90,7 +89,7 @@ const EditButton = ({
             overlayStyle: {
               width: '16.5rem',
             },
-            overlay: isAwaitingData(status) || !data ? 'Disabled while loading...' : '',
+            overlay: status === 'pending' || !data ? 'Disabled while loading...' : '',
           }}
           aria-label={`Edit ${policyName}`}
         />

@@ -1,7 +1,7 @@
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { type MouseEvent, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
-import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useParams } from 'react-router';
 import { notFalsyTypeGuard } from '../../types/typeGuards';
 import { useCurrentAccount } from '../DataServiceRoleProvider';
@@ -9,7 +9,6 @@ import { useIAMClient } from '../IAMProvider';
 import { getListPoliciesQuery, getListPolicyVersionsQuery, getPolicyQuery } from '../queries';
 import Loader from '../ui-elements/Loader';
 import { regexArn } from '../utils/hooks';
-import { isAwaitingData } from '../utils/queryStatus';
 import { CommonPolicyLayout } from './AccountEditCommonLayout';
 
 type FormValues = {
@@ -99,7 +98,7 @@ const UpdateAccountPolicy = () => {
     navigate(`/accounts/${account?.Name}/policies`);
   };
 
-  if ((!policyResult && isAwaitingData(status)) || (!policyVersions && isAwaitingData(listPolicyVersionsStatus))) {
+  if ((!policyResult && status === 'pending') || (!policyVersions && listPolicyVersionsStatus === 'pending')) {
     return (
       <Loader>
         <div>Loading...</div>

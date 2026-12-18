@@ -14,7 +14,7 @@ import type {
 } from '@scality/react-chained-query';
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import {
   useAttachPolicyToUserMutation,
   useCreateAccountMutation,

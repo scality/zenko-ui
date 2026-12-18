@@ -1,7 +1,7 @@
 import { Banner, Icon, Stack, spacing, Wrap } from '@scality/core-ui';
 import { Box, Button, CopyButton } from '@scality/core-ui/dist/next';
 import { useShellHooks } from '@scality/module-federation';
-import { useMutation, useQueryClient } from 'react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import styled from 'styled-components';
 import type { Account, AccountKey } from '../../../../types/account';
 import { notFalsyTypeGuard } from '../../../../types/typeGuards';

@@ -1,5 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useMutation } from 'react-query';
+import { useMutation } from '@tanstack/react-query';
 import type { StorageConsumptionLimitKind } from '../utils/capacityCalculations';
 
 export type VeeamRepositoryRequest = {

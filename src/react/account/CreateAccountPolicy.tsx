@@ -1,8 +1,8 @@
 import { Input } from '@scality/core-ui/dist/components/inputv2/inputv2';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { MouseEvent } from 'react';
 import { useForm } from 'react-hook-form';
-import { useMutation, useQueryClient } from 'react-query';
 import { useNavigate } from 'react-router';
 import type { ApiError } from '../../types/actions';
 import { useCurrentAccount } from '../DataServiceRoleProvider';
@@ -58,7 +58,7 @@ const CreateAccountPolicy = () => {
       basenameNavigate(`/accounts/${currentAccount.account?.Name}/policies`);
       queryClient.invalidateQueries({
         queryKey: getListPoliciesQuery(currentAccount.account?.Name, IAMClient).queryKey,
-        refetchInactive: true,
+        refetchType: 'all',
       });
     },
     onError: (error) => {

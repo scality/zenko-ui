@@ -1,5 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useQuery } from 'react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef } from 'react';
 import type { InlineResponse200 } from '../../js/managementClient/api';
 import type { ApiError } from '../../types/actions';

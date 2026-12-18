@@ -67,9 +67,9 @@ export const IAMUserSelectorField = ({ field, formMethods }: IAMUserSelectorFiel
                   return (
                     <Checkbox
                       id="generateKey"
-                      label={accessKeysStatus === 'loading' ? 'Loading...' : 'Generate a new set of AK/SK'}
+                      label={accessKeysStatus === 'pending' ? 'Loading...' : 'Generate a new set of AK/SK'}
                       onChange={onChange}
-                      disabled={accessKeysStatus === 'loading'}
+                      disabled={accessKeysStatus === 'pending'}
                       checked={value}
                     />
                   );
