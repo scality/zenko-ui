@@ -20,8 +20,8 @@ jest.mock('react-router', () => ({
   useSearchParams: jest.fn(),
 }));
 
-jest.mock('../../../ui-elements/CoreUIForm', () => ({
-  ...jest.requireActual('../../../ui-elements/CoreUIForm'),
+jest.mock('@scality/core-ui', () => ({
+  ...jest.requireActual('@scality/core-ui'),
   FormGroup: ({ label, content, error }) => (
     <div>
       <div>{label}</div>
@@ -29,10 +29,6 @@ jest.mock('../../../ui-elements/CoreUIForm', () => ({
       {error && <div>{error}</div>}
     </div>
   ),
-}));
-
-jest.mock('@scality/core-ui', () => ({
-  ...jest.requireActual('@scality/core-ui'),
   Tooltip: ({ children, overlay }) => (
     <>
       {children}

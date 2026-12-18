@@ -1,6 +1,5 @@
-import { InfoMessage, Text } from '@scality/core-ui';
+import { Form, FormGroup, FormSection, InfoMessage, Text } from '@scality/core-ui';
 import { Button } from '@scality/core-ui/dist/next';
-import { Form, FormGroup, FormSection } from '../../ui-elements/CoreUIForm';
 import type { FormData } from '../engine/types';
 import { CopyableValue } from './shared/CopyableValue';
 

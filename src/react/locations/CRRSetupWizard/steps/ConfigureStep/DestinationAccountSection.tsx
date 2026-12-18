@@ -1,8 +1,7 @@
-import { Icon, Loader, RadioGroup, Stack, Text, Tooltip } from '@scality/core-ui';
+import { FormGroup, FormSection, Icon, Loader, RadioGroup, Stack, Text, Tooltip } from '@scality/core-ui';
 import { Button, Input, Select } from '@scality/core-ui/dist/next';
 import { useEffect, useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { FormGroup, FormSection } from '../../../../ui-elements/CoreUIForm';
 import { FIELD_CONTENT_STRETCH } from '../../../../ui-elements/responsive';
 import type { DestinationAccount, DestinationEndpoint } from '../../api/types';
 import type { ConfigureFormValues } from './schema';
