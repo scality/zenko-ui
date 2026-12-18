@@ -334,7 +334,7 @@ describe('useListAccounts', () => {
     );
     metricsAdapter.getStorageUsageReport = jest.fn().mockRejectedValue(new Error('Forbidden'));
     //E
-    await act(() => queryClient.refetchQueries(['storageUsageReport']));
+    await act(() => queryClient.refetchQueries({ queryKey: ['storageUsageReport'] }));
     //V
     expect(queryClient.getQueryState(['storageUsageReport'])?.status).toBe('error');
     expect(result.current.accounts).toStrictEqual({ status: 'success', value: EXPECTED_ACCOUNTS_WITH_METRICS });

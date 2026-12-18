@@ -1,6 +1,5 @@
 import { useShellHooks } from '@scality/module-federation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type QueryKey, type UseQueryOptions, type UseQueryResult, useQuery } from 'react-query';
 import { useLocation } from 'react-router';
 import { getRolesForWebIdentity } from '../../js/IAMClient';
 import type { ApiError } from '../../types/actions';
@@ -98,39 +97,6 @@ export const useClipboard = () => {
   };
 };
 
-export function useQueryWithUnmountSupport<
-  TQueryFnData = unknown,
-  TError = unknown,
-  TData = TQueryFnData,
-  TQueryKey extends QueryKey = QueryKey,
->({
-  onSettled,
-  onUnmountOrSettled,
-  ...args
-}: UseQueryOptions<TQueryFnData, TError, TData, TQueryKey> & {
-  onUnmountOrSettled?: (data: TData | undefined, error: TError | { message: string } | null) => void;
-}): UseQueryResult<TData, TError> {
-  useEffect(() => {
-    return () => {
-      if (onUnmountOrSettled) {
-        onUnmountOrSettled(undefined, { message: 'Unmounted' });
-      }
-    };
-  }, []);
-
-  const query = useQuery({
-    ...args,
-    onSettled: (data, err) => {
-      if (onSettled) {
-        onSettled(data, err);
-      }
-      if (onUnmountOrSettled) {
-        onUnmountOrSettled(data, err);
-      }
-    },
-  });
-  return query;
-}
 // arn:aws:sts::142222634614:assumed-role/storage-manager-role/ui-9160673b-2c2a-4a6f-a1ef-a3cb6ce25d7f
 // arn:aws:iam::142222634614:role/scality-internal/storage-manager-role
 export const regexArn =

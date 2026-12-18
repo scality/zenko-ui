@@ -1,6 +1,6 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useMemo } from 'react';
 import { useQuery } from 'react-query';
+import { useEffect, useMemo, useRef } from 'react';
 import type { InlineResponse200 } from '../../js/managementClient/api';
 import type { ApiError } from '../../types/actions';
 import type { BucketList, Capabilities } from '../../types/stats';
@@ -28,14 +28,16 @@ export const useInstanceStatusQuery = (options?: InstanceStatusQueryOptions) => 
   const { getToken } = useAuth();
   const { handleClientError } = useErrorHandler();
 
-  return useQuery<InlineResponse200, ApiError>({
+  const onErrorRef = useRef(options?.onError ?? handleClientError);
+  onErrorRef.current = options?.onError ?? handleClientError;
+
+  const query = useQuery<InlineResponse200, ApiError>({
     queryKey: [INSTANCE_STATUS_QUERY_KEY, instanceId],
     queryFn: async () => {
       const client = notFalsyTypeGuard(managementClient);
       client.setToken(await getToken());
       return client.getLatestInstanceStatus(instanceId);
     },
-    onError: options?.onError ?? handleClientError,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     // When polling is enabled (refetchInterval set), use staleTime: 0 to force fresh data
@@ -44,6 +46,20 @@ export const useInstanceStatusQuery = (options?: InstanceStatusQueryOptions) => 
     refetchInterval: options?.refetchInterval,
     enabled: options?.enabled,
   });
+
+  useEffect(() => {
+    if (!query.error) {
+      return;
+    }
+    try {
+      onErrorRef.current(query.error);
+    } catch {
+      // The client error handler rethrows what it does not handle; thrown from an effect, that would reach the
+      // app-wide error boundary. The failure stays on the query's status, which the callers display.
+    }
+  }, [query.error]);
+
+  return query;
 };
 
 /**

@@ -1,6 +1,4 @@
 import { render, screen, waitFor, renderHook } from '@testing-library/react';
-import { QueryClient } from 'react-query';
-import { QueryClientProvider } from '../../QueryClientProvider';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { ThemeProvider } from 'styled-components';
 import { coreUIAvailableThemes } from '@scality/core-ui/dist/style/theme';
@@ -62,26 +60,22 @@ jest.spyOn(hooks, 'useAccounts').mockReturnValue({
 import DataServiceRoleProvider, { useDataServiceRole, useAssumedRole, useAssumeRoleQuery, useCurrentAccount, _DataServiceRoleContext } from '../DataServiceRoleProvider';
 import * as dataBrowserLibrary from '@scality/data-browser-library';
 import { useConfig } from '../next-architecture/ui/ConfigProvider';
+import { createTestQueryClient, QueryClientTestProvider } from '../utils/testQueryClient';
 
 type DataBrowserProviderProps = React.ComponentProps<typeof dataBrowserLibrary.DataBrowserProvider>;
 
 const theme = coreUIAvailableThemes.darkRebrand;
 
 function createWrapper() {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  });
+  const queryClient = createTestQueryClient();
 
   return function Wrapper({ children }: { children: React.ReactNode }) {
     return (
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <MemoryRouter>{children}</MemoryRouter>
         </ThemeProvider>
-      </QueryClientProvider>
+      </QueryClientTestProvider>
     );
   };
 }
@@ -169,20 +163,15 @@ describe('DataServiceRoleProvider', () => {
     // Use a shared QueryClient so the cache persists across mounts.
     // Between mounts we invalidate the cache to simulate credentials
     // becoming stale, then verify refetchOnMount triggers a new STS call.
-    const queryClient = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false },
-        mutations: { retry: false },
-      },
-    });
+    const queryClient = createTestQueryClient();
 
     function SharedWrapper({ children }: { children: React.ReactNode }) {
       return (
-        <QueryClientProvider client={queryClient}>
+        <QueryClientTestProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <MemoryRouter>{children}</MemoryRouter>
           </ThemeProvider>
-        </QueryClientProvider>
+        </QueryClientTestProvider>
       );
     }
 
@@ -203,7 +192,7 @@ describe('DataServiceRoleProvider', () => {
     unmount();
 
     // Mark cached queries as stale (simulates credentials aging past staleTime)
-    queryClient.invalidateQueries(['assumeRole']);
+    queryClient.invalidateQueries({ queryKey: ['assumeRole'] });
 
     jest.clearAllMocks();
     mockAssumeRoleWithWebIdentity.mockResolvedValue(MOCK_STS_CREDENTIALS);
@@ -383,12 +372,10 @@ describe('DataServiceRoleProvider', () => {
       accounts: [],
     } as any);
 
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
+    const queryClient = createTestQueryClient();
 
     render(
-      <QueryClientProvider client={queryClient}>
+      <QueryClientTestProvider client={queryClient}>
         <ThemeProvider theme={theme}>
           <MemoryRouter initialEntries={['/accounts/my-account/details']}>
             <Routes>
@@ -403,7 +390,7 @@ describe('DataServiceRoleProvider', () => {
             </Routes>
           </MemoryRouter>
         </ThemeProvider>
-      </QueryClientProvider>,
+      </QueryClientTestProvider>,
     );
 
     expect(screen.queryByTestId('child-content')).not.toBeInTheDocument();
@@ -431,16 +418,14 @@ describe('useCurrentAccount', () => {
     roleArn: string;
     accountNameInUrl?: string;
   }) {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-    });
+    const queryClient = createTestQueryClient();
 
     const initialEntry = accountNameInUrl ? `/accounts/${accountNameInUrl}/details` : '/';
     const routePath = accountNameInUrl ? '/accounts/:accountName/details' : '/';
 
     return function Wrapper({ children }: { children: React.ReactNode }) {
       return (
-        <QueryClientProvider client={queryClient}>
+        <QueryClientTestProvider client={queryClient}>
           <ThemeProvider theme={theme}>
             <MemoryRouter initialEntries={[initialEntry]}>
               <_DataServiceRoleContext.Provider
@@ -457,7 +442,7 @@ describe('useCurrentAccount', () => {
               </_DataServiceRoleContext.Provider>
             </MemoryRouter>
           </ThemeProvider>
-        </QueryClientProvider>
+        </QueryClientTestProvider>
       );
     };
   }
