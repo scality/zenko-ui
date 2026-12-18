@@ -13,6 +13,7 @@ import { useLocationsEndpointsAdapter } from '../next-architecture/ui/LocationsE
 import { TOOLTIP_ARTESCA_PLUS_VEEAM_DEFAULT_MODE } from '../next-architecture/ui/ArtescaLibraryProvider';
 import { useInstanceId } from '../next-architecture/ui/AuthProvider';
 import { useArtescaPlusVeeamMode } from './hooks';
+import { isAwaitingData } from '../utils/queryStatus';
 
 const BannerMessageList = styled.ul`
   margin: ${spacing.r8} 0;
@@ -49,7 +50,7 @@ function EndpointCreate() {
     });
   const createEndpointMutation = useCreateEndpointMutation();
   const instanceId = useInstanceId();
-  const loading = status === 'idle' || status === 'loading';
+  const loading = isAwaitingData(status);
   const {
     setReferenceVersion,
     waitForRunningConfigurationVersionToBeUpdated,

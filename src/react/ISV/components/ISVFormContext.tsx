@@ -14,6 +14,7 @@ import { useSearchParams } from 'react-router';
 import { useListAccounts } from '../../next-architecture/domain/business/accounts';
 import type { Account } from '../../next-architecture/domain/entities/account';
 import { useAccessibleAccountsAdapter } from '../../next-architecture/ui/AccessibleAccountsAdapterProvider';
+import { toLoadStatus } from '../../utils/queryStatus';
 import type { FormData, ISVPlatform } from '../engine/types';
 import { type IAMUser, useIAMUser } from '../hooks/useIAMUser';
 
@@ -106,7 +107,7 @@ export const ISVFormProvider = ({ platform, formMethods, children }: ISVFormProv
     },
   });
 
-  const iamUsersStatus = getIAMUsersMutation.status as 'idle' | 'loading' | 'success' | 'error';
+  const iamUsersStatus = toLoadStatus(getIAMUsersMutation);
 
   // Compute duplicate flags — only fire when the user has actually interacted
   // with the field (dirtyFields) to avoid false positives on initial mount or
