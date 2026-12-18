@@ -4,6 +4,7 @@ import type { LocationSelectorProps } from '@scality/data-browser-library';
 import { useEffect } from 'react';
 import { useLocationsAndEndpoints } from '../../next-architecture/domain/business/accounts';
 import { useLocationsEndpointsAdapter } from '../../next-architecture/ui/LocationsEndpointsAdapterProvider';
+import { isAwaitingData } from '../../utils/queryStatus';
 import { getLocationTypeShort } from '../../utils/storageOptions';
 
 const DEFAULT_LOCATION = 'us-east-1';
@@ -22,7 +23,7 @@ export function LocationSelector({ value, onChange }: LocationSelectorProps) {
     }
   }, [status, value, onChange]);
 
-  if (status === 'loading') {
+  if (isAwaitingData(status)) {
     return <Loader size="small" />;
   }
 

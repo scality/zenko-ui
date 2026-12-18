@@ -11,8 +11,9 @@ import { useTheme } from 'styled-components';
 import { useAssumeRoleQuery, useS3ConfigFromAssumeRoleResult } from '../../../../DataServiceRoleProvider';
 import { useListAccounts } from '../../../../next-architecture/domain/business/accounts';
 import { useAccessibleAccountsAdapter } from '../../../../next-architecture/ui/AccessibleAccountsAdapterProvider';
+import { useSettledError } from '../../../../utils/queryStatus';
 import { toSourceObjectLockEnabled } from '../../hooks/sourceObjectLock';
-import { BucketChoiceFields } from './BucketChoiceFields';
+import { BucketChoiceFields, toAccountBuckets } from './BucketChoiceFields';
 import type { ConfigureFormValues } from './schema';
 
 const SOURCE_BUCKET = {
@@ -25,12 +26,16 @@ const SOURCE_BUCKET = {
 const OBJECT_LOCK_READ_ERROR =
   "Could not read the source bucket's Object Lock configuration. Check access to this bucket, or choose another one.";
 
-const ListedSourceBuckets = () => {
-  const { data, isLoading, isError } = useBuckets(undefined, { retry: false });
+const ListedSourceBuckets = ({ roleArn }: { roleArn: string }) => {
+  const { data, isPending, isError } = useBuckets(undefined, { retry: false });
   // Stable across renders: the form resets a picked bucket whenever this list changes.
   const buckets = useMemo(
-    () => ({ names: (data?.Buckets ?? []).flatMap((bucket) => bucket.Name ?? []), isLoading, isError }),
-    [data, isLoading, isError],
+    () =>
+      toAccountBuckets(
+        { isPending, isError },
+        (data?.Buckets ?? []).flatMap((bucket) => bucket.Name ?? []),
+      ),
+    [data, isPending, isError],
   );
 
   const { watch, setValue } = useFormContext<ConfigureFormValues>();
@@ -41,8 +46,11 @@ const ListedSourceBuckets = () => {
     { Bucket: reusedBucketName },
     { enabled: reusedBucketName !== '', retry: false },
   );
-  const sourceObjectLockEnabled = reusedBucketName === '' ? false : toSourceObjectLockEnabled(objectLock);
-  const objectLockReadFailed = reusedBucketName !== '' && sourceObjectLockEnabled === null && !!objectLock.error;
+  // The same bucket name can exist in two accounts.
+  const objectLockError = useSettledError(objectLock, `${roleArn} ${reusedBucketName}`);
+  const sourceObjectLockEnabled =
+    reusedBucketName === '' ? false : toSourceObjectLockEnabled({ ...objectLock, error: objectLockError });
+  const objectLockReadFailed = reusedBucketName !== '' && sourceObjectLockEnabled === null && !!objectLockError;
   useEffect(() => {
     setValue('sourceObjectLockEnabled', sourceObjectLockEnabled);
   }, [sourceObjectLockEnabled, setValue]);
@@ -102,7 +110,7 @@ export const SourceBucketChoiceFields = ({ accountName }: { accountName: string 
 
   return (
     <DataBrowserProvider getS3Config={getSourceS3Config} theme={theme} enableDevtools={false}>
-      <ListedSourceBuckets />
+      <ListedSourceBuckets roleArn={roleArn} />
     </DataBrowserProvider>
   );
 };

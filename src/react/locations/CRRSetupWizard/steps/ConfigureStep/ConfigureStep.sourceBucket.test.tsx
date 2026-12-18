@@ -39,7 +39,7 @@ beforeEach(() => {
   });
   (useBuckets as jest.Mock).mockReturnValue({
     data: { Buckets: [{ Name: 'finance-src' }] },
-    isLoading: false,
+    isPending: false,
     isError: false,
   });
 });
@@ -108,7 +108,7 @@ describe('ConfigureStep — source bucket', () => {
   });
 
   it("refuses source bucket reuse when the account's buckets cannot be listed", async () => {
-    (useBuckets as jest.Mock).mockReturnValue({ data: undefined, isLoading: false, isError: true });
+    (useBuckets as jest.Mock).mockReturnValue({ data: undefined, isPending: false, isError: true });
     render(<ConfigureStep />, { wrapper: Wrapper });
     await pickExistingSourceAccount();
 
@@ -227,7 +227,7 @@ describe('ConfigureStep — source bucket with Object Lock', () => {
 
   describe('Continue', () => {
     const READ_ERROR = /Could not read the source bucket's Object Lock configuration/i;
-    const loading = { data: undefined, error: null, isLoading: true, isError: false, status: 'loading' };
+    const loading = { data: undefined, error: null, isPending: true, isError: false, status: 'pending' };
     const fillUntilContinuable = async () => {
       openedOnFinanceSrc();
       set(screen.getByRole('textbox', { name: /Base domain/i }), 'crr-dest.artesca.local');
