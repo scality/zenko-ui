@@ -79,7 +79,14 @@ export const VeeamCapacityFormSection = ({ autoFocusEnabled }: { autoFocusEnable
               render={({ field: { value, onChange } }) => {
                 return (
                   <>
-                    <Select menuPosition="fixed" id="capacityUnit" onChange={onChange} value={value} size="1/3">
+                    <Select
+                      menuPosition="fixed"
+                      id="capacityUnit"
+                      aria-label="Capacity unit"
+                      onChange={onChange}
+                      value={value}
+                      size="1/3"
+                    >
                       {Object.entries(unitChoices).map(([key]) => {
                         return (
                           <Select.Option key={key} value={key}>

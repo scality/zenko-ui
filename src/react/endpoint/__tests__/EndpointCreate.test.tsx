@@ -30,7 +30,7 @@ describe('EndpointCreate', () => {
 
     await waitForElementToBeRemoved(() => screen.getByText('Loading locations...'));
 
-    await selectClick(screen.getByRole('textbox', { name: /Storage Location/i }));
+    await selectClick(screen.getByRole('combobox', { name: /Storage Location/i }));
     //V
     expect(screen.queryByRole('option', { name: new RegExp(coldLocation, 'i') })).toHaveAttribute(
       'aria-disabled',

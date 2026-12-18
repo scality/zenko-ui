@@ -99,6 +99,7 @@ export const CapacityFormSection = ({ autoFocusEnabled, index }: { autoFocusEnab
                   <Select
                     menuPosition="fixed"
                     id={`buckets.${index}.capacityUnit`}
+                    aria-label="Capacity unit"
                     onChange={onChange}
                     value={value}
                     size="1/3"

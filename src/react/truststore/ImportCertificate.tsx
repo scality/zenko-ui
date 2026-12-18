@@ -127,7 +127,8 @@ const ImportCertificate = () => {
             <Dropzone
               variant="inline"
               labels={{
-                label: 'Drag and drop file here or',
+                label: 'Drag and drop file here',
+                or: 'or',
                 buttonLabel: 'Browse',
               }}
               multiple={false}

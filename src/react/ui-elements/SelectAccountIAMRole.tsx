@@ -161,7 +161,7 @@ const SelectAccountIAMRoleWithAccount = (props: SelectAccountIAMRoleWithAccountP
             <Select
               id="select-account"
               value={isLoadingAccounts ? 'loading-accounts' : (account?.name ?? defaultValue?.accountName)}
-              disabled={isLoadingAccounts}
+              disabled={isLoadingAccounts || isError}
               onChange={(accountName) => {
                 const selectedAccount = accounts.find((account) => account.name === accountName);
 

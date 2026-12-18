@@ -20,7 +20,7 @@ const QUEUE_TYPE_LABELS: Record<queueType, string> = {
   'location-aws-sqs-v1': 'AWS SQS',
 };
 const selectQueueType = async (queue: queueType, container: HTMLElement) => {
-  const selector = getByRole(container, 'textbox', { name: /Queue type/i });
+  const selector = getByRole(container, 'combobox', { name: /Queue type/i });
   await userEvent.click(selector);
   await userEvent.keyboard('{ArrowDown}');
   await userEvent.click(screen.getByText(QUEUE_TYPE_LABELS[queue]));
@@ -57,7 +57,7 @@ describe('<LocationDetailsColdLocation />', () => {
     expect(screen.getByRole('textbox', { name: /Target Bucket Name/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Region/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Storage class/i })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Queue type/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Queue type/i })).toBeInTheDocument();
   });
 
   it('renders empty form with all fields for Scaleway Glacier', () => {
@@ -68,7 +68,7 @@ describe('<LocationDetailsColdLocation />', () => {
     expect(screen.getByRole('textbox', { name: /Target Bucket Name/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Region/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Storage class/i })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Queue type/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Queue type/i })).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Polling interval/i })).toBeInTheDocument();
   });
 
@@ -77,7 +77,7 @@ describe('<LocationDetailsColdLocation />', () => {
     expect(getByRole(container, 'textbox', { name: /OVH Access Key/i })).toBeInTheDocument();
     expect(container.querySelector<HTMLInputElement>('#secretKey')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Target Bucket Name/i })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Queue type/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Queue type/i })).toBeInTheDocument();
   });
 
   it('renders empty form with Versity-specific labels for Versity Tape Archive', () => {
@@ -85,7 +85,7 @@ describe('<LocationDetailsColdLocation />', () => {
     expect(getByRole(container, 'textbox', { name: /Versity Access Key/i })).toBeInTheDocument();
     expect(container.querySelector<HTMLInputElement>('#secretKey')).toBeInTheDocument();
     expect(screen.getByRole('textbox', { name: /Target Bucket Name/i })).toBeInTheDocument();
-    expect(screen.getByRole('textbox', { name: /Queue type/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Queue type/i })).toBeInTheDocument();
   });
 
   it('calls onChange with credentials and default polling queue', async () => {

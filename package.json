@@ -40,7 +40,6 @@
     "@types/react-dom": "^19.0.2",
     "@types/react-router": "^5.1.20",
     "@types/react-router-dom": "^5.3.3",
-    "@types/react-select": "^4.0.18",
     "@types/react-window-infinite-loader": "^1.0.6",
     "@welldone-software/why-did-you-render": "^4.0.5",
     "babel-loader": "^8.0.6",
@@ -58,7 +57,7 @@
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
     "@scality/certchain": "1.4.0",
-    "@scality/core-ui": "0.235.0",
+    "@scality/core-ui": "0.237.0",
     "@scality/data-browser-library": "1.4.12",
     "@scality/module-federation": "1.6.1",
     "@scality/react-chained-query": "^2.1.0",

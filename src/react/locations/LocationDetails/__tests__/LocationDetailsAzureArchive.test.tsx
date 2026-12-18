@@ -24,7 +24,7 @@ type queueType =
   | 'location-azure-servicebus-queue-v1'
   | 'location-azure-storage-queue-v1';
 const selectQueueTypeHelper = (queue: queueType, container: HTMLElement) => {
-  const selector = getByRole(container, 'textbox', { name: /Queue type \*/i });
+  const selector = getByRole(container, 'combobox', { name: /Queue type \*/i });
   fireEvent.keyDown(selector, {
     key: 'ArrowDown',
     which: 40,
@@ -59,7 +59,7 @@ const selectQueueTypeHelper = (queue: queueType, container: HTMLElement) => {
 
 type authType = 'location-azure-client-secret' | 'location-azure-shared-access-signature' | 'location-azure-shared-key';
 const selectAuthenticationHelper = async (auth: authType, container: HTMLElement) => {
-  const selector = getByRole(container, 'textbox', { name: /Authentication type \*/i });
+  const selector = getByRole(container, 'combobox', { name: /Authentication type \*/i });
   fireEvent.keyDown(selector, {
     key: 'ArrowDown',
     which: 40,
@@ -194,11 +194,9 @@ describe('<LocationDetailsAzureArchive />', () => {
     const textGrep = [
       /Service Bus Endpoint \*/i,
       /target azure container name \*/i,
-      /Queue type \*/i,
       /Topic Name \*/i,
       /topic subscription name \*/i,
       /Service Bus Endpoint */i,
-      /Authentication type \*/i,
       /Tenant ID \*/i,
       /Azure Client ID \*/i,
     ];
@@ -208,6 +206,8 @@ describe('<LocationDetailsAzureArchive />', () => {
       expect(screen.getByRole('textbox', { name: text })).toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: text })).toHaveValue('');
     });
+    expect(screen.getByRole('combobox', { name: /Queue type \*/i })).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: /Authentication type \*/i })).toBeInTheDocument();
   });
 
   test('Azure Service Bus Topic should not be able to select Azure Shared Key', async () => {
@@ -216,7 +216,7 @@ describe('<LocationDetailsAzureArchive />', () => {
     selectQueueTypeHelper('location-azure-servicebus-topic-v1', container);
 
     // E
-    const selector = getByRole(container, 'textbox', { name: /Authentication type \*/i });
+    const selector = getByRole(container, 'combobox', { name: /Authentication type \*/i });
 
     fireEvent.keyDown(selector, {
       key: 'ArrowDown',
@@ -238,7 +238,7 @@ describe('<LocationDetailsAzureArchive />', () => {
     selectQueueTypeHelper('location-azure-servicebus-queue-v1', container);
 
     // E
-    const selector = getByRole(container, 'textbox', { name: /Authentication type \*/i });
+    const selector = getByRole(container, 'combobox', { name: /Authentication type \*/i });
     fireEvent.keyDown(selector, {
       key: 'ArrowDown',
       which: 40,

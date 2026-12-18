@@ -49,8 +49,8 @@ const setupLocations = (count: number) => {
 describe('LocationEditor', () => {
   const selectors = {
     loadingLocation: () => screen.getByText('Loading location...'),
-    selectLocationType: () => screen.getByRole('textbox', { name: /location type \*/i }),
-    inputLocationType: () => screen.getByRole('textbox', { name: /location type \*/i }),
+    selectLocationType: () => screen.getByRole('combobox', { name: /location type \*/i }),
+    inputLocationType: () => screen.getByRole('combobox', { name: /location type \*/i }),
     optionLocationType: (locationName: string | RegExp) => screen.getByRole('option', { name: locationName }),
   };
 
