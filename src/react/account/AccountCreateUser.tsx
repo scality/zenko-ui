@@ -38,10 +38,13 @@ const AccountCreateUser = () => {
   const { account } = useCurrentAccount();
   const { roleArn } = useDataServiceRole();
 
-  const createUserMutation = useMutation((userName: string) => IAMClient.createUser(userName), {
+  const createUserMutation = useMutation({
+    mutationFn: (userName: string) => IAMClient.createUser(userName),
     onSuccess: async () => {
       const targetAccountName = accountName || account.Name;
-      await queryClient.refetchQueries(getListUsersQuery(targetAccountName, IAMClient, [roleArn]).queryKey);
+      await queryClient.refetchQueries({
+        queryKey: getListUsersQuery(targetAccountName, IAMClient, [roleArn]).queryKey,
+      });
 
       baseNameRelativeNavigate(`/accounts/${targetAccountName}/users`);
     },

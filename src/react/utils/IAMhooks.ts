@@ -1,28 +1,20 @@
 import { DateTime } from 'luxon';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   type QueryFunctionContext,
-  type QueryObserverIdleResult,
-  type QueryObserverLoadingErrorResult,
-  type QueryObserverLoadingResult,
   type QueryObserverOptions,
-  type QueryObserverSuccessResult,
   type UseInfiniteQueryOptions,
   useInfiniteQuery,
 } from 'react-query';
 import { useAccessToken } from '../next-architecture/ui/AuthProvider';
+import { type LoadStatus, toLoadStatus } from './queryStatus';
 
 export type AWS_PAGINATED_ENTITIES<ENTITY> =
-  | (QueryObserverIdleResult<ENTITY[]> & { firstPageStatus: 'idle' }) //idle
-  | (QueryObserverLoadingErrorResult<ENTITY[]> & {
-      firstPageStatus: 'success' | 'error';
-    }) // error
-  | (QueryObserverLoadingResult<ENTITY[]> & { firstPageStatus: 'loading' }) //loading
-  | (Omit<QueryObserverLoadingResult<ENTITY[]>, 'data'> & {
-      data: ENTITY[];
-      firstPageStatus: 'success';
-    }) //loading, data
-  | (QueryObserverSuccessResult<ENTITY[]> & { firstPageStatus: 'success' }); // success, data
+  | { data: undefined; status: 'idle'; firstPageStatus: 'idle' }
+  | { data: ENTITY[] | undefined; status: 'error'; firstPageStatus: 'success' | 'error' }
+  | { data: undefined; status: 'loading'; firstPageStatus: 'loading' }
+  | { data: ENTITY[]; status: 'loading'; firstPageStatus: 'success' }
+  | { data: ENTITY[]; status: 'success'; firstPageStatus: 'success' };
 
 export type AWS_PAGINATED_QUERY<
   API_RESPONSE extends MARKER_TYPE,
@@ -55,16 +47,17 @@ export const useAwsPaginatedEntities = <
         : undefined) as MARKER_TYPE;
   }
 
-  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
-  const [firstPageStatus, setFirstPageStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
+  const [status, setStatus] = useState<LoadStatus>('idle');
+  const [firstPageStatus, setFirstPageStatus] = useState<LoadStatus>('idle');
+
+  const optionsRef = useRef(reactQueryOptions);
+  optionsRef.current = reactQueryOptions;
 
   useEffect(() => {
     return () => {
-      if (reactQueryOptions.onUnmountOrSettled) {
-        reactQueryOptions.onUnmountOrSettled(undefined, {
-          message: 'Unmounted',
-        });
-      }
+      optionsRef.current.onUnmountOrSettled?.(undefined, {
+        message: 'Unmounted',
+      });
     };
   }, []);
 
@@ -80,53 +73,47 @@ export const useAwsPaginatedEntities = <
   }, [token, ...(reactQueryOptions.additionalDepsToUpdateQueryFn || [])]);
   //--------------------------------------------------------------------
 
-  const {
-    data,
-    error,
-    status: internalStatus,
-    hasNextPage,
-    fetchNextPage,
-    isFetchingNextPage,
-  } = useInfiniteQuery({
+  const query = useInfiniteQuery({
     ...(reactQueryOptions as UseInfiniteQueryOptions<API_RESPONSE, TError, API_RESPONSE>),
     queryFn: (ctx) => {
       return ref.current?.(ctx, ctx.pageParam);
     },
   });
+  const { data, error, hasNextPage, fetchNextPage, isFetchingNextPage } = query;
+  const internalStatus = toLoadStatus(query);
 
   const pageIndex = data?.pageParams?.length || 0;
-  const entities = data && data.pages && data.pages.flatMap((page) => getEntitiesFromResult(page));
+  const entities = data?.pages?.flatMap((page) => getEntitiesFromResult(page));
+  const entitiesRef = useRef(entities);
+  entitiesRef.current = entities;
 
-  useMemo(() => {
+  useEffect(() => {
     if (pageIndex === 0 || (pageIndex === 1 && internalStatus === 'success')) {
       setFirstPageStatus(internalStatus);
     }
   }, [internalStatus, pageIndex]);
 
-  useMemo(() => {
+  useEffect(() => {
+    const { onPageSuccess, onUnmountOrSettled } = optionsRef.current;
     if (internalStatus === 'idle' || internalStatus === 'loading' || internalStatus === 'error') {
       setStatus(internalStatus);
-      if (internalStatus === 'error' && reactQueryOptions.onUnmountOrSettled) {
-        reactQueryOptions.onUnmountOrSettled(entities, error);
+      if (internalStatus === 'error') {
+        onUnmountOrSettled?.(entitiesRef.current, error);
       }
-    } else if (internalStatus === 'success' && !hasNextPage && !isFetchingNextPage) {
+    } else if (!hasNextPage && !isFetchingNextPage) {
       setStatus('success');
-      if (reactQueryOptions.onPageSuccess) {
-        reactQueryOptions.onPageSuccess(entities || []);
-      }
-      if (reactQueryOptions.onUnmountOrSettled) {
-        reactQueryOptions.onUnmountOrSettled(entities, null);
-      }
+      onPageSuccess?.(entitiesRef.current || []);
+      onUnmountOrSettled?.(entitiesRef.current, null);
       setFirstPageStatus('success'); //ensure firstPageStatus is success when loading data from the cache
     } else if (!isFetchingNextPage) {
-      if (reactQueryOptions.onPageSuccess) {
-        reactQueryOptions.onPageSuccess(entities || []);
-      }
+      onPageSuccess?.(entitiesRef.current || []);
       if (!preventNextPagesRetrieval) {
-        fetchNextPage();
+        // Only from this effect, once the previous page landed: TanStack Query v5 cancels an in-flight page
+        // request when fetchNextPage is called again, so a second call would request the same page twice.
+        fetchNextPage({ cancelRefetch: false });
       }
     }
-  }, [internalStatus, hasNextPage, fetchNextPage, isFetchingNextPage]);
+  }, [internalStatus, hasNextPage, fetchNextPage, isFetchingNextPage, error, preventNextPagesRetrieval]);
 
   return {
     data: entities,

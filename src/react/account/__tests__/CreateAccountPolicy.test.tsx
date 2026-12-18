@@ -2,7 +2,7 @@ import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
-import { mockOffsetSize, TEST_API_BASE_URL, testRender } from '../../utils/testUtil';
+import { mockOffsetSize, queryClient, TEST_API_BASE_URL, testRender } from '../../utils/testUtil';
 import CreateAccountPolicy from '../CreateAccountPolicy';
 
 const server = setupServer(
@@ -84,6 +84,22 @@ describe('CreateAccountPolicy', () => {
     //V
     expect(screen.getByText('The policy name is required')).toBeInTheDocument();
     expect(createButton).toBeDisabled();
+  });
+  it('refreshes the policy list, even unmounted, once the policy is created', async () => {
+    const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
+    testRender(<CreateAccountPolicy />);
+
+    await userEvent.type(screen.getByRole('textbox', { name: /Policy name/i }), 'Foo');
+    const createButton = screen.getByRole('button', { name: /Create/i });
+    await waitFor(() => expect(createButton).toBeEnabled());
+    await userEvent.click(createButton);
+
+    await waitFor(() =>
+      expect(invalidateQueries).toHaveBeenCalledWith(
+        expect.objectContaining({ queryKey: expect.arrayContaining(['listPolicies']), refetchInactive: true }),
+      ),
+    );
+    invalidateQueries.mockRestore();
   });
   it('should check if Copy button is enabled if policy document is not empty', async () => {
     testRender(<CreateAccountPolicy />);

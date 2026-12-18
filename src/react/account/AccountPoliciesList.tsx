@@ -20,6 +20,7 @@ import {
 } from '../ui-elements/responsive';
 import { errorParser } from '../utils';
 import type { AWS_PAGINATED_ENTITIES } from '../utils/IAMhooks';
+import { isAwaitingData } from '../utils/queryStatus';
 import AwsPaginatedResourceTable from './AwsPaginatedResourceTable';
 
 const EditButton = ({
@@ -63,7 +64,7 @@ const EditButton = ({
               width: '16.5rem',
             },
             overlay:
-              status === 'idle' || status === 'loading' || !data
+              isAwaitingData(status) || !data
                 ? 'Disabled while loading...'
                 : !isLatestVersionTheDefaultOne
                   ? 'The latest version of the policy is not the default one, hence editing of the policy is disabled in the UI. Please use a S3 API client to edit the versions of this policy.'
@@ -76,9 +77,7 @@ const EditButton = ({
         <Button
           size="inline"
           iconOnly={ROW_ACTION_ICON_ONLY_BELOW}
-          disabled={
-            status === 'idle' || status === 'loading' || status === 'error' || !data || !isLatestVersionTheDefaultOne
-          }
+          disabled={isAwaitingData(status) || status === 'error' || !data || !isLatestVersionTheDefaultOne}
           variant="secondary"
           label="Edit"
           icon={<Icon name="Pen" />}
@@ -91,7 +90,7 @@ const EditButton = ({
             overlayStyle: {
               width: '16.5rem',
             },
-            overlay: status === 'idle' || status === 'loading' || !data ? 'Disabled while loading...' : '',
+            overlay: isAwaitingData(status) || !data ? 'Disabled while loading...' : '',
           }}
           aria-label={`Edit ${policyName}`}
         />
@@ -172,8 +171,8 @@ const DeletePolicyAction = ({
   const [showModal, setShowModal] = useState(false);
   const { handleClientError, showModalError } = useErrorHandler();
   const isInternalPolicy = path.includes('scality-internal');
-  const deletePolicyMutation = useMutation(
-    async (arn: string) => {
+  const deletePolicyMutation = useMutation({
+    mutationFn: async (arn: string) => {
       const policyVersions = await IAMClient.listPolicyVersions(arn);
 
       if (policyVersions.Versions && policyVersions.Versions.length > 1) {
@@ -189,17 +188,15 @@ const DeletePolicyAction = ({
 
       return IAMClient.deletePolicy(arn);
     },
-    {
-      onSuccess: () => queryClient.invalidateQueries(getListPoliciesQuery(accountName, IAMClient).queryKey),
-      onError: (error: ApiError) => {
-        try {
-          handleClientError(error);
-        } catch (err) {
-          showModalError(errorParser(err as ApiError).message);
-        }
-      },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPoliciesQuery(accountName, IAMClient).queryKey }),
+    onError: (error: ApiError) => {
+      try {
+        handleClientError(error);
+      } catch (err) {
+        showModalError(errorParser(err as ApiError).message);
+      }
     },
-  );
+  });
 
   return (
     <>
