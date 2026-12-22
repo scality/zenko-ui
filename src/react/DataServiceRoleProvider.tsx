@@ -227,7 +227,9 @@ const DataServiceRoleProvider = ({
       enabled: !!role.roleArn,
       refetchOnWindowFocus: true,
       refetchOnMount: 'always',
-      keepPreviousData: true,
+      // Only the inline form has to stay mounted when its account changes. A page must
+      // never be rendered with the credentials of the previous account.
+      keepPreviousData: inlineLoader,
       staleTime: STS_REFRESH_INTERVAL_MS,
       refetchInterval: STS_REFRESH_INTERVAL_MS,
       refetchIntervalInBackground: true,
@@ -236,12 +238,18 @@ const DataServiceRoleProvider = ({
 
   const assumedRole = assumeRoleQuery.data;
 
+  // Undefined for an account that was just created: the list does not have it yet, and
+  // the role set by its creation has to be kept.
+  const urlAccount = accountName ? accounts.find((account) => account.Name === accountName) : undefined;
+  // The inline form chooses its own account, whatever the URL says.
+  const isRoleOfAnotherAccount =
+    !inlineLoader && !!urlAccount && regexArn.exec(role.roleArn)?.groups?.account_id !== urlAccount.id;
+
   useEffect(() => {
     const storedRole = getRoleArnStored();
     if (accountName) {
-      const account = accounts.find((account) => account.Name === accountName);
-      if (account && !role.roleArn) {
-        setRoleState({ roleArn: account?.Roles[0].Arn });
+      if (urlAccount && (!role.roleArn || isRoleOfAnotherAccount)) {
+        setRoleState({ roleArn: urlAccount.Roles[0].Arn });
       }
     } else if (!role.roleArn && storedRole && accounts.length) {
       const isStoredArnValide = accounts.find((account) => {
@@ -257,7 +265,7 @@ const DataServiceRoleProvider = ({
     } else if (!storedRole && !role.roleArn && accounts.length) {
       setRoleState({ roleArn: accounts[0].Roles[0].Arn });
     }
-  }, [accounts, accountName, role.roleArn]);
+  }, [accounts, accountName, urlAccount, isRoleOfAnotherAccount, role.roleArn]);
 
   const { getS3Config } = useS3ConfigFromAssumeRoleResult();
 
@@ -351,7 +359,7 @@ const DataServiceRoleProvider = ({
     return getS3Config(data, newRole.roleArn);
   };
 
-  if (accountName && !role.roleArn) {
+  if ((accountName && !role.roleArn) || isRoleOfAnotherAccount) {
     return inlineLoader ? <div>loading...</div> : <Loader><div>Loading...</div></Loader>;
   }
 
