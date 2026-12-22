@@ -58,7 +58,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
             }
             throw await error.json();
           }
-          throw error;
+          throw { message: 'Deletion of the account failed, please retry.' };
         });
     },
     onError: () => {
