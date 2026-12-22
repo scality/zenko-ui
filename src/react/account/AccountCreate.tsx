@@ -66,7 +66,7 @@ function AccountCreate() {
     '';
   const queryClient = useQueryClient();
   const onSubmit = ({ name, email }: AccountFormField) => {
-    createAccountMutation.mutate(
+    return createAccountMutation.mutateAsync(
       {
         instanceId,
         user: { userName: name, email },

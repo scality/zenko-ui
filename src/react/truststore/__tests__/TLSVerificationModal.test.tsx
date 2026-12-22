@@ -164,7 +164,7 @@ describe('TLSVerificationModal', () => {
       let capturedHasEgress: boolean;
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockImplementation((hasEgress: boolean, options: any) => ({
         ...mockMutationResult,
-        mutate: (args: any) => {
+        mutateAsync: async (args: any) => {
           capturedMutateArgs = args;
           capturedHasEgress = hasEgress;
           setTimeout(() => options?.onSuccess?.(), 0);
@@ -194,7 +194,7 @@ describe('TLSVerificationModal', () => {
 
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockImplementation((hasEgress: boolean, options: any) => ({
         ...mockMutationResult,
-        mutate: (args: any) => {
+        mutateAsync: async (args: any) => {
           capturedMutateArgs = args;
           setTimeout(() => options?.onSuccess?.(), 0);
         },
@@ -224,7 +224,7 @@ describe('TLSVerificationModal', () => {
     it('should close modal and display success toast when mutation succeeds', async () => {
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockImplementation((hasEgress: boolean, options: any) => ({
         ...mockMutationResult,
-        mutate: () => {
+        mutateAsync: async () => {
           setTimeout(() => options?.onSuccess?.(), 0);
         },
       }));
@@ -255,9 +255,13 @@ describe('TLSVerificationModal', () => {
     it('should close modal and display error toast when mutation fails', async () => {
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockImplementation((hasEgress: boolean, options: any) => ({
         ...mockMutationResult,
-        mutate: () => {
-          setTimeout(() => options?.onError?.(), 0);
-        },
+        mutateAsync: () =>
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              options?.onError?.();
+              reject(new Error('update failed'));
+            }, 0);
+          }),
       }));
 
       render(

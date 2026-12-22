@@ -55,7 +55,7 @@ function AccountUserSecretKeyModal({ IAMUserName }: Props) {
 
   const handleAccessKeyCreate = () => {
     //@ts-expect-error fix this when you are working on it
-    createAccessKeyMutation.mutate(IAMUserName);
+    return createAccessKeyMutation.mutateAsync(IAMUserName);
   };
 
   const actions: ModalActions =

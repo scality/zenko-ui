@@ -3,7 +3,7 @@ import { useIsMutating } from 'react-query';
 import { CustomModal as Modal } from './Modal';
 
 type Props = {
-  approve: () => void;
+  approve: () => unknown;
   cancel: () => void;
   show: boolean;
   isLoading?: boolean;

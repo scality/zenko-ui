@@ -196,11 +196,12 @@ export function AccountRoleSelectModal({ isOpen, close }: { isOpen: boolean; clo
   const assumedRoleName = regexArn.exec(assumedRoleArn)?.groups?.name;
 
   const handleContinue = useCallback(() => {
-    setRole({ roleArn: assumedRoleArn });
+    const roleSwitch = setRole({ roleArn: assumedRoleArn });
     navigateWithBasename(
       getPostAccountSwitchPath(stripBasePath(location.pathname, basePath), assumedAccount, assumedRoleName),
     );
     close();
+    return roleSwitch;
   }, [
     setRole,
     assumedRoleArn,

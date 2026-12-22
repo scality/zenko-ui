@@ -113,7 +113,7 @@ const DeleteAccessKeyAction = (rowValue) => {
         show={showModal}
         cancel={() => setShowModal(false)}
         approve={() => {
-          deleteAccessKeyMutation.mutate(accessKey);
+          return deleteAccessKeyMutation.mutateAsync(accessKey);
         }}
         titleText={`Delete User Key? \n
                     Permanently remove the following Key ${accessKey} ?`}

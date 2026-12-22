@@ -84,7 +84,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
           close={() => {
             deleteMutation.reset();
           }}
-          actions={{ confirm: { label: 'Retry', onClick: () => deleteMutation.mutate() } }}
+          actions={{ confirm: { label: 'Retry', onClick: () => deleteMutation.mutateAsync() } }}
         >
           {
             //@ts-expect-error fix this when you are working on it
@@ -95,7 +95,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
       <DeleteConfirmation
         show={isModalOpened}
         cancel={() => setIsModalOpened(false)}
-        approve={() => deleteMutation.mutate()}
+        approve={() => deleteMutation.mutateAsync()}
         isLoading={deleteMutation.isLoading || refetchLocationsEndpointsMutation.isLoading}
         titleText={`Are you sure you want to delete account: ${account.Name} ?`}
       />

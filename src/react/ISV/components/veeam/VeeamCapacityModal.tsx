@@ -60,12 +60,12 @@ export const VeeamCapacityModalInternal = ({
   useEffect(() => {
     reset({ capacity: capacityValue, capacityUnit });
   }, [capacityValue, capacityUnit, reset]);
-  const { mutate } = usePutObject({ meta: { suppressGlobalError: true } });
+  const { mutateAsync } = usePutObject({ meta: { suppressGlobalError: true } });
   const { showToast } = useToast();
 
   const onSubmit = ({ capacity, capacityUnit }: VeeamCapacityForm) => {
     const capacityBytes = getCapacityBytes(capacity, capacityUnit);
-    mutate(
+    return mutateAsync(
       {
         Bucket: bucketName,
         Key: VEEAM_OBJECT_KEY,
@@ -112,7 +112,7 @@ export const VeeamCapacityModalInternal = ({
           actions={{
             confirm: {
               label: 'Confirm',
-              onClick: handleSubmit(onSubmit),
+              onClick: () => handleSubmit(onSubmit)(),
               disabled: !isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit')),
             },
             cancel: { onClick: () => setIsCapacityModalOpen(false) },
@@ -120,7 +120,10 @@ export const VeeamCapacityModalInternal = ({
         >
           <form
             id="capacity-form"
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={(event) => {
+              // Outside the Modal's confirm, nothing absorbs a failed save's rejection.
+              handleSubmit(onSubmit)(event).catch(() => undefined);
+            }}
             style={{
               paddingTop: '0.5rem',
               paddingBottom: '0.5rem',

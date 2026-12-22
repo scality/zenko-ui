@@ -79,7 +79,7 @@ const AccountUpdateUser = () => {
 
   const onSubmit = ({ name }: { name: string }) => {
     clearServerError();
-    updateUserMutation.mutate(name);
+    return updateUserMutation.mutateAsync(name);
   };
 
   const handleCancel = (e: MouseEvent<HTMLButtonElement>) => {

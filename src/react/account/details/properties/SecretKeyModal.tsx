@@ -55,9 +55,7 @@ function SecretKeyModal({ account, isOpen, accountKey, onClose, onKeyCreated }: 
     },
   });
 
-  const handleAccessKeyCreate = () => {
-    createAccessKeyMutation.mutate();
-  };
+  const handleAccessKeyCreate = () => createAccessKeyMutation.mutateAsync();
 
   const actions: ModalActions =
     accountKey === null

@@ -143,23 +143,28 @@ function AttachmentConfirmationModal({
   });
 
   const attach = () => {
-    attachmentOperationsFlat.forEach((attachmentOperationFlat) => {
-      if (
+    const pendingOperations = attachmentOperationsFlat.filter(
+      (attachmentOperationFlat) =>
         attachmentOperationsStatuses[attachmentOperationFlat.id] === 'Waiting for confirmation' ||
         attachmentOperationsStatuses[attachmentOperationFlat.id] === 'Error' ||
-        !attachmentOperationsStatuses[attachmentOperationFlat.id]
-      ) {
+        !attachmentOperationsStatuses[attachmentOperationFlat.id],
+    );
+    return Promise.all(
+      pendingOperations.map((attachmentOperationFlat) => {
         setAttachmentOperationsStatuses((attachmentOperationsStatuses) => {
           return {
             ...attachmentOperationsStatuses,
             [attachmentOperationFlat.id]: 'Waiting for confirmation',
           };
         });
-        attachUserPolicyMutation.mutate({
+        return attachUserPolicyMutation.mutateAsync({
           ...attachmentOperationFlat,
         });
-      }
-    });
+      }),
+    );
+  };
+  const retryAttach = () => {
+    attach().catch(() => undefined);
   };
   const isAttachNotDone = attachmentOperationsFlat.find(
     (attachmentOperation) => !attachmentOperationsStatuses[attachmentOperation.id],
@@ -223,7 +228,7 @@ function AttachmentConfirmationModal({
               <Box display="flex" gap={8} alignItems="center">
                 <Icon color="statusCritical" name="Times-circle" />
                 {attachmentOperationsStatuses[resourceId]}{' '}
-                <Button onClick={attach} size="inline" variant="outline" label="Retry" />
+                <Button onClick={retryAttach} size="inline" variant="outline" label="Retry" />
               </Box>
             );
           }

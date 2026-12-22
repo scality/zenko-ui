@@ -44,7 +44,7 @@ const TLSVerificationModal = ({ isOpen, setIsOpen, isTLSVerificationActive, hasE
       handleCloseModal();
     },
   };
-  const { mutate: toggleTLSVerificationMutation, isLoading: isUpdatingTLSVerification } =
+  const { mutateAsync: toggleTLSVerificationMutation, isLoading: isUpdatingTLSVerification } =
     useToggleTLSVerificationMutation(hasEgress, toggleTLSVerificationMutationOptions);
   return (
     <Modal

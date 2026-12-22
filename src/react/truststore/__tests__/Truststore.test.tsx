@@ -487,7 +487,7 @@ describe('Truststore', () => {
       let capturedMutateArgs: any;
       (mockUseDeleteMutation as jest.Mock).mockImplementation((options: any) => ({
         ...mockDeleteMutationResult,
-        mutate: (args: any) => {
+        mutateAsync: async (args: any) => {
           capturedMutateArgs = args;
           setTimeout(() => options?.onSuccess?.(), 0);
         },
@@ -537,9 +537,13 @@ describe('Truststore', () => {
       // Mock the mutation to trigger error callback
       (mockUseDeleteMutation as jest.Mock).mockImplementation((options: any) => ({
         ...mockDeleteMutationResult,
-        mutate: () => {
-          setTimeout(() => options?.onError?.(), 0);
-        },
+        mutateAsync: () =>
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              options?.onError?.();
+              reject(new Error('delete failed'));
+            }, 0);
+          }),
       }));
 
       //E
