@@ -1,5 +1,5 @@
 import { joiResolver } from '@hookform/resolvers/joi';
-import { Icon, Loader, Modal, Stack, ToastProvider, useToast, Wrap } from '@scality/core-ui';
+import { Icon, Loader, Modal, ToastProvider, useToast } from '@scality/core-ui';
 import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
 import { usePutObject } from '@scality/data-browser-library';
 import Joi from 'joi';
@@ -60,12 +60,12 @@ export const VeeamCapacityModalInternal = ({
   useEffect(() => {
     reset({ capacity: capacityValue, capacityUnit });
   }, [capacityValue, capacityUnit, reset]);
-  const { mutate } = usePutObject({ meta: { suppressGlobalError: true } });
+  const { mutateAsync } = usePutObject({ meta: { suppressGlobalError: true } });
   const { showToast } = useToast();
 
   const onSubmit = ({ capacity, capacityUnit }: VeeamCapacityForm) => {
     const capacityBytes = getCapacityBytes(capacity, capacityUnit);
-    mutate(
+    return mutateAsync(
       {
         Bucket: bucketName,
         Key: VEEAM_OBJECT_KEY,
@@ -109,23 +109,14 @@ export const VeeamCapacityModalInternal = ({
           close={() => setIsCapacityModalOpen(false)}
           isOpen={isCapacityModalOpen}
           title="Edit repository capacity"
-          footer={
-            <Wrap>
-              <p></p>
-              <Stack>
-                <Button variant="outline" onClick={() => setIsCapacityModalOpen(false)} label="Cancel" />
-                <Button
-                  form="capacity-form"
-                  type="submit"
-                  variant="primary"
-                  aria-label="Update repository capacity"
-                  onClick={handleSubmit(onSubmit)}
-                  label="Confirm"
-                  disabled={!isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit'))}
-                />
-              </Stack>
-            </Wrap>
-          }
+          actions={{
+            confirm: {
+              label: 'Confirm',
+              onClick: () => handleSubmit(onSubmit)(),
+              disabled: !isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit')),
+            },
+            cancel: { onClick: () => setIsCapacityModalOpen(false) },
+          }}
         >
           <form
             id="capacity-form"

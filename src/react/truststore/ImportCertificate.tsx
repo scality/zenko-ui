@@ -48,7 +48,7 @@ const ImportCertificate = () => {
   });
 
   const onSubmit = (data: { certificate: string }) => {
-    addCertificateToZenkoConfigurationMutation.mutate(
+    return addCertificateToZenkoConfigurationMutation.mutateAsync(
       {
         certificate: data.certificate,
       },

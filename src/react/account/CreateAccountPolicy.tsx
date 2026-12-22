@@ -73,7 +73,7 @@ const CreateAccountPolicy = () => {
   );
 
   const onSubmit = ({ policyName, policyDocument }: PolicyFormValues) => {
-    createPolicyMutation.mutate({ policyName, policyDocument });
+    return createPolicyMutation.mutateAsync({ policyName, policyDocument });
   };
 
   const handleCancel = (e: MouseEvent<HTMLButtonElement>) => {

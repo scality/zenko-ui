@@ -1,5 +1,5 @@
-import { Banner, Icon, Stack, Wrap } from '@scality/core-ui';
-import { Box, Button, CopyButton } from '@scality/core-ui/dist/next';
+import { Banner, Icon, type ModalActions } from '@scality/core-ui';
+import { Box, CopyButton } from '@scality/core-ui/dist/next';
 import { spacing } from '@scality/core-ui/dist/style/theme';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { useState } from 'react';
@@ -55,39 +55,19 @@ function AccountUserSecretKeyModal({ IAMUserName }: Props) {
 
   const handleAccessKeyCreate = () => {
     //@ts-expect-error fix this when you are working on it
-    createAccessKeyMutation.mutate(IAMUserName);
+    return createAccessKeyMutation.mutateAsync(IAMUserName);
   };
 
-  const modalFooter = (key: AccountKey | null) => {
-    const isFirstModal = key === null;
-
-    if (isFirstModal) {
-      return (
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" onClick={handleClose} label="Cancel" />
-            <Button
-              icon={<Icon name="Arrow-right" />}
-              variant="primary"
-              onClick={handleAccessKeyCreate}
-              label="Continue"
-            />
-          </Stack>
-        </Wrap>
-      );
-    }
-
-    return (
-      <Wrap>
-        <p></p>
-        <Button onClick={handleClose} variant="primary" label="Close" />
-      </Wrap>
-    );
-  };
+  const actions: ModalActions =
+    newKey === null
+      ? {
+          confirm: { label: 'Continue', icon: 'Arrow-right', onClick: handleAccessKeyCreate },
+          cancel: { onClick: handleClose },
+        }
+      : { confirm: { label: 'Close', onClick: handleClose } };
 
   return (
-    <Modal close={handleClose} footer={modalFooter(newKey)} isOpen={true} title="Create Access keys">
+    <Modal close={handleClose} actions={actions} isOpen={true} title="Create Access keys">
       {modalBody(newKey, accountName)}
     </Modal>
   );

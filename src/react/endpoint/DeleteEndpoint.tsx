@@ -35,18 +35,22 @@ export const DeleteEndpoint = ({ hostname, disabled }: { hostname: string; disab
     status: waiterStatus,
   } = useWaitForRunningConfigurationVersionToBeUpdated();
 
-  const handleDeleteApprove = () => {
-    setReferenceVersion({
-      onRefTaken: () => {
-        deleteEndpointMutation.mutate(undefined, {
-          onSuccess: () => {
-            waitForRunningConfigurationVersionToBeUpdated();
-            queryClient.invalidateQueries({ queryKey: ['locationsEndpoints'] });
-          },
-        });
-      },
+  const handleDeleteApprove = () =>
+    new Promise<void>((resolve, reject) => {
+      setReferenceVersion({
+        onRefError: reject,
+        onRefTaken: () => {
+          deleteEndpointMutation
+            .mutateAsync(undefined, {
+              onSuccess: () => {
+                waitForRunningConfigurationVersionToBeUpdated();
+                queryClient.invalidateQueries({ queryKey: ['locationsEndpoints'] });
+              },
+            })
+            .then(() => resolve(), reject);
+        },
+      });
     });
-  };
 
   useEffect(() => {
     if (waiterStatus === 'success') {

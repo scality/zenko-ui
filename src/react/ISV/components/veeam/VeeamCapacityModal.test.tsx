@@ -15,19 +15,19 @@ describe('VeeamCapacityModal', () => {
     modalTitle: () => screen.getByText('Edit repository capacity'),
     editBtn: () => screen.getByLabelText('Edit repository capacity'),
     cancelBtn: () => screen.getByText('Cancel'),
-    editModalBtn: () => screen.getByLabelText('Update repository capacity'),
+    editModalBtn: () => screen.getByRole('button', { name: 'Confirm' }),
     capacityInput: () => screen.getByRole('spinbutton', { name: /Repository capacity/ }),
   };
 
   beforeEach(() => {
     jest.clearAllMocks();
     mockUsePutObject.mockReturnValue({
-      mutate: mockMutate.mockImplementation((_, options) => {
+      mutate: jest.fn(),
+      mutateAsync: mockMutate.mockImplementation(async (_, options) => {
         if (options?.onSuccess) {
           options.onSuccess();
         }
       }),
-      mutateAsync: jest.fn(),
       status: 'idle',
       isIdle: true,
       isLoading: false,
@@ -157,10 +157,12 @@ describe('VeeamCapacityModal', () => {
   });
 
   it('should display error toast if mutation failed', async () => {
-    mockMutate.mockImplementation((_, options) => {
+    mockMutate.mockImplementation(async (_, options) => {
+      const error = new Error('The specified bucket does not exist.');
       if (options?.onError) {
-        options.onError(new Error('The specified bucket does not exist.'));
+        options.onError(error);
       }
+      throw error;
     });
 
     fireEvent.click(selectors.editBtn());
@@ -198,14 +200,15 @@ describe('VeeamCapacityModal global error toast', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUsePutObject.mockImplementation((options?: { meta?: { suppressGlobalError?: boolean } }) => ({
-      mutate: (_variables: unknown, callbacks?: { onError?: (error: Error) => void }) => {
+      mutate: jest.fn(),
+      mutateAsync: async (_variables: unknown, callbacks?: { onError?: (error: Error) => void }) => {
         const error = Object.assign(new Error('Access Denied'), { $metadata: { httpStatusCode: 403 } });
         if (!options?.meta?.suppressGlobalError) {
           showGlobalToast({ open: true, status: 'error', message: error.message });
         }
         callbacks?.onError?.(error);
+        throw error;
       },
-      mutateAsync: jest.fn(),
       status: 'idle',
       isIdle: true,
       isLoading: false,
@@ -226,9 +229,9 @@ describe('VeeamCapacityModal global error toast', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: /Repository capacity/ }), { target: { value: '200' } });
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Update repository capacity')).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
     });
-    fireEvent.click(screen.getByLabelText('Update repository capacity'));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
     await waitFor(() => {
       expect(screen.getByText('Failed to update repository capacity: Access Denied')).toBeInTheDocument();

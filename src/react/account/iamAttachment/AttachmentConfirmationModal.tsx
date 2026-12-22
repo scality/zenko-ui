@@ -1,4 +1,4 @@
-import { Icon, LargerText, SecondaryText, Stack, spacing, Wrap } from '@scality/core-ui';
+import { Icon, LargerText, type ModalActions, SecondaryText, spacing } from '@scality/core-ui';
 
 import { Box, Button, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
@@ -143,57 +143,40 @@ function AttachmentConfirmationModal({
   });
 
   const attach = () => {
-    attachmentOperationsFlat.forEach((attachmentOperationFlat) => {
-      if (
+    const pendingOperations = attachmentOperationsFlat.filter(
+      (attachmentOperationFlat) =>
         attachmentOperationsStatuses[attachmentOperationFlat.id] === 'Waiting for confirmation' ||
         attachmentOperationsStatuses[attachmentOperationFlat.id] === 'Error' ||
-        !attachmentOperationsStatuses[attachmentOperationFlat.id]
-      ) {
+        !attachmentOperationsStatuses[attachmentOperationFlat.id],
+    );
+    return Promise.all(
+      pendingOperations.map((attachmentOperationFlat) => {
         setAttachmentOperationsStatuses((attachmentOperationsStatuses) => {
           return {
             ...attachmentOperationsStatuses,
             [attachmentOperationFlat.id]: 'Waiting for confirmation',
           };
         });
-        attachUserPolicyMutation.mutate({
+        return attachUserPolicyMutation.mutateAsync({
           ...attachmentOperationFlat,
         });
-      }
-    });
+      }),
+    );
+  };
+  const retryAttach = () => {
+    attach().catch(() => undefined);
   };
   const isAttachNotDone = attachmentOperationsFlat.find(
     (attachmentOperation) => !attachmentOperationsStatuses[attachmentOperation.id],
   );
-  const modalFooter = () => {
-    return (
-      <Wrap>
-        <p></p>
-        <Stack>
-          {isAttachNotDone ? (
-            <>
-              <Button variant="outline" onClick={handleClose} label="Cancel" />
-              <Button
-                icon={<Icon name="Arrow-right" />}
-                variant="primary"
-                onClick={attach}
-                label="Confirm"
-                disabled={loading}
-              />
-            </>
-          ) : (
-            <Button
-              icon={<Icon name="Arrow-right" />}
-              variant="primary"
-              onClick={() => navigate(redirectUrl)}
-              label="Exit"
-              disabled={loading}
-            />
-          )}
-          <></>
-        </Stack>
-      </Wrap>
-    );
-  };
+  const modalActions: ModalActions = isAttachNotDone
+    ? {
+        confirm: { label: 'Confirm', icon: 'Arrow-right', onClick: attach, disabled: loading },
+        cancel: { onClick: handleClose },
+      }
+    : {
+        confirm: { label: 'Exit', icon: 'Arrow-right', onClick: () => navigate(redirectUrl), disabled: loading },
+      };
 
   function AttachmentList() {
     const theme = useTheme();
@@ -245,7 +228,7 @@ function AttachmentConfirmationModal({
               <Box display="flex" gap={8} alignItems="center">
                 <Icon color="statusCritical" name="Times-circle" />
                 {attachmentOperationsStatuses[resourceId]}{' '}
-                <Button onClick={attach} size="inline" variant="outline" label="Retry" />
+                <Button onClick={retryAttach} size="inline" variant="outline" label="Retry" />
               </Box>
             );
           }
@@ -316,7 +299,7 @@ function AttachmentConfirmationModal({
       <Modal
         wide
         close={handleClose}
-        footer={modalFooter()}
+        actions={modalActions}
         isOpen={isModalOpen}
         title={
           <Box display="flex" gap={8}>

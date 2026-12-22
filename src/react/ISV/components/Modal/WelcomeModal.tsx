@@ -1,5 +1,4 @@
-import { Banner, Icon, Link, Modal, Stack, Text, Wrap } from '@scality/core-ui';
-import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
+import { Banner, Icon, Link, Modal, Stack, Text } from '@scality/core-ui';
 import { ShellHooksProvider, useShellHooks } from '@scality/module-federation';
 import { useState } from 'react';
 import styled from 'styled-components';
@@ -111,22 +110,10 @@ const VeeamOnlyModalComponent = () => {
         </Stack>
       }
       isOpen={isOpen}
-      footer={
-        <Wrap>
-          <p></p>
-
-          <Stack>
-            <Button variant="outline" label="Skip" onClick={handleSkipClick} />
-            <Button
-              variant="primary"
-              icon={<Icon name="Arrow-right"></Icon>}
-              type="button"
-              onClick={handleContinueClick}
-              label="Continue to assistant"
-            />
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: { label: 'Continue to assistant', icon: 'Arrow-right', onClick: handleContinueClick },
+        cancel: { label: 'Skip', onClick: handleSkipClick },
+      }}
     >
       <Text>This appliance is ready to help you back up your data with:</Text>
       <Stack direction="horizontal" gap="r8">
@@ -169,23 +156,15 @@ const ModalComponent = () => {
         </Stack>
       }
       isOpen={isOpen}
-      footer={
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" label={'Skip'} onClick={handleSkipClick} />
-            <Button
-              variant="primary"
-              icon={<Icon name="Arrow-right" />}
-              label={
-                selectedISV ? (selectedISV?.assistant ? 'Continue to assistant' : 'Continue to account') : 'Continue'
-              }
-              disabled={!selectedISV}
-              onClick={handleContinueClick}
-            />
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: {
+          label: selectedISV ? (selectedISV?.assistant ? 'Continue to assistant' : 'Continue to account') : 'Continue',
+          icon: 'Arrow-right',
+          disabled: !selectedISV,
+          onClick: handleContinueClick,
+        },
+        cancel: { label: 'Skip', onClick: handleSkipClick },
+      }}
     >
       <ISVModalContent selectedISV={selectedISV} setSelectedISV={setSelectedISV}></ISVModalContent>
     </ISVWideModal>

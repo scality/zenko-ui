@@ -24,3 +24,17 @@ This is the **Zenko UI**, a React-based web frontend for the Scality Zenko multi
 
 Always prefix branches (and PRs) with `bugfix/` instead of `fix/` — some of our tooling
 only picks up the PR when the branch uses that prefix.
+
+## Modals and forms (core-ui usage telemetry)
+
+core-ui reports anonymous `ui.modal_action` and `ui.form_submit` events from the Modal's
+confirm action and the Form's submit, so:
+
+- Pass core-ui `Modal` buttons through `actions` (`confirm`, `cancel`, `extra`), never `footer`.
+- Action labels are constant text written in code ("Delete", "Confirm"): never interpolate a
+  resource name, count or user input; put those in the modal body.
+- When `ModalAction.onClick` or a `Form`'s `onSubmit` calls the server, return the call's
+  promise (`return mutateAsync(...)`, not `mutate(...)`; with react-hook-form, from the
+  function given to `handleSubmit`). Keep `onSuccess`/`onError` for the UI, and never catch an
+  error without rethrowing it.
+- Show progress with `isLoading` on the action, not a "Deleting..."-style label.

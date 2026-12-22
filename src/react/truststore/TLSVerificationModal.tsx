@@ -1,5 +1,4 @@
 import { Banner, Checkbox, Icon, Modal, Stack, Text, useToast } from '@scality/core-ui';
-import { Box, Button } from '@scality/core-ui/dist/next';
 import { useState } from 'react';
 import { type MutationOptions, useQueryClient } from 'react-query';
 import { useToggleTLSVerificationMutation } from '../../js/mutations';
@@ -45,31 +44,25 @@ const TLSVerificationModal = ({ isOpen, setIsOpen, isTLSVerificationActive, hasE
       handleCloseModal();
     },
   };
-  const { mutate: toggleTLSVerificationMutation, isLoading: isUpdatingTLSVerification } =
+  const { mutateAsync: toggleTLSVerificationMutation, isLoading: isUpdatingTLSVerification } =
     useToggleTLSVerificationMutation(hasEgress, toggleTLSVerificationMutationOptions);
   return (
     <Modal
       close={handleCloseModal}
       isOpen={isOpen}
       title={`${isTLSVerificationActive ? 'Skip' : 'Activate'} TLS Verification?`}
-      footer={
-        <Box style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <Stack>
-            <Button variant="outline" onClick={handleCloseModal} label="Cancel" disabled={isUpdatingTLSVerification} />
-            <Button
-              variant="primary"
-              disabled={!isConfirmed && !isTLSVerificationActive}
-              onClick={() =>
-                toggleTLSVerificationMutation({
-                  skipTLSVerify: isTLSVerificationActive,
-                })
-              }
-              label={isUpdatingTLSVerification ? 'Updating...' : 'Confirm'}
-              isLoading={isUpdatingTLSVerification}
-            />
-          </Stack>
-        </Box>
-      }
+      actions={{
+        confirm: {
+          label: 'Confirm',
+          disabled: !isConfirmed && !isTLSVerificationActive,
+          onClick: () =>
+            toggleTLSVerificationMutation({
+              skipTLSVerify: isTLSVerificationActive,
+            }),
+          isLoading: isUpdatingTLSVerification,
+        },
+        cancel: { onClick: handleCloseModal, disabled: isUpdatingTLSVerification },
+      }}
     >
       <Stack
         direction="vertical"

@@ -43,12 +43,13 @@ function DeleteKey({ accessKey }: DeleteKeyProps) {
   const deleteAccessKeyMutation = useDeleteAccessKeyMutation();
 
   const handleDelete = () => {
-    deleteAccessKeyMutation.mutate(accessKey, {
+    const deletion = deleteAccessKeyMutation.mutateAsync(accessKey, {
       onError: (error: any) => {
         showModalError(error.message || 'Failed to delete access key');
       },
     });
     setShowDeleteConfirmationModal(false);
+    return deletion;
   };
 
   return (

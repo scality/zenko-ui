@@ -47,7 +47,7 @@ export const CommonPolicyLayout = ({
 }: {
   policyArn?: string;
   policyNameField: JSX.Element;
-  onSubmit: (e: SubmitEvent<HTMLFormElement>) => void;
+  onSubmit: (e: SubmitEvent<HTMLFormElement>) => unknown;
   isReadOnly?: boolean;
   control: Control<{ policyDocument: string }>;
   policyDocument: string;

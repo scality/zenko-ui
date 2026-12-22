@@ -57,7 +57,7 @@ const AccountCreateUser = () => {
 
   const onSubmit = ({ name }: { name: string }) => {
     clearServerError();
-    createUserMutation.mutate(name);
+    return createUserMutation.mutateAsync(name);
   };
 
   const handleCancel: MouseEventHandler<HTMLButtonElement> = (e: MouseEvent<HTMLElement>) => {
