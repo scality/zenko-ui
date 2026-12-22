@@ -58,6 +58,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
             }
             throw await error.json();
           }
+          throw error;
         });
     },
     onError: () => {
