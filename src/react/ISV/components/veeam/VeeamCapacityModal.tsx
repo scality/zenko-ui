@@ -120,7 +120,10 @@ export const VeeamCapacityModalInternal = ({
         >
           <form
             id="capacity-form"
-            onSubmit={handleSubmit(onSubmit)}
+            onSubmit={(event) => {
+              // Outside the Modal's confirm, nothing absorbs a failed save's rejection.
+              handleSubmit(onSubmit)(event).catch(() => undefined);
+            }}
             style={{
               paddingTop: '0.5rem',
               paddingBottom: '0.5rem',

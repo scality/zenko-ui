@@ -33,8 +33,10 @@ confirm action and the Form's submit, so:
 - Pass core-ui `Modal` buttons through `actions` (`confirm`, `cancel`, `extra`), never `footer`.
 - Action labels are constant text written in code ("Delete", "Confirm"): never interpolate a
   resource name, count or user input; put those in the modal body.
-- When `ModalAction.onClick` or a `Form`'s `onSubmit` calls the server, return the call's
-  promise (`return mutateAsync(...)`, not `mutate(...)`; with react-hook-form, from the
-  function given to `handleSubmit`). Keep `onSuccess`/`onError` for the UI, and never catch an
-  error without rethrowing it.
+- When the confirm action's `onClick` (`actions.confirm`) or a core-ui `Form`'s `onSubmit`
+  calls the server, return the call's promise (`return mutateAsync(...)`, not `mutate(...)`;
+  with react-hook-form, from the function given to `handleSubmit`). Keep `onSuccess`/`onError`
+  for the UI, and don't catch the error there: core-ui absorbs the rejection. Only those two
+  absorb it: a `cancel`/`extra` handler, an inline button, a raw `<form onSubmit>` or an effect
+  that reaches the same handler must catch the rejection itself.
 - Show progress with `isLoading` on the action, not a "Deleting..."-style label.
