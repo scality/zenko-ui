@@ -51,7 +51,6 @@ describe('TLSVerificationModal', () => {
     modalTitle: (action: 'Skip' | 'Activate') => screen.getByText(`${action} TLS Verification?`),
     cancelButton: () => screen.getByRole('button', { name: /Cancel/i }),
     confirmButton: () => screen.getByRole('button', { name: /Confirm/i }),
-    confirmingButton: () => screen.queryByRole('button', { name: /Updating\.\.\./i }),
     delayBanner: () => screen.queryByText(/Expect some delay \(about 1 minute\)/i),
     skipWarningBanner: () => screen.queryByText(/Skipping TLS Verification will allow ARTESCA/i),
     activateWarningBanner: () => screen.getByText(/Make sure to import the certificates/i),
@@ -284,7 +283,7 @@ describe('TLSVerificationModal', () => {
       });
     });
 
-    it('should display updating state during mutation: disabled buttons + updating label', () => {
+    it('should display updating state during mutation: disabled buttons', () => {
       // Mock mutation to be in loading state
       (mockUseToggleTLSVerificationMutation as jest.Mock).mockReturnValue({
         ...mockMutationResult,
@@ -301,8 +300,7 @@ describe('TLSVerificationModal', () => {
         { wrapper: NewWrapper() },
       );
 
-      // Should show "Updating..." button instead of "Confirm"
-      expect(selectors.confirmingButton()).toBeInTheDocument();
+      expect(selectors.confirmButton()).toBeDisabled();
       // Cancel button should be disabled
       expect(selectors.cancelButton()).toBeDisabled();
     });

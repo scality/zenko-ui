@@ -72,7 +72,6 @@ describe('Truststore', () => {
     deleteButton: () => screen.getByRole('button', { name: /Delete Certificate/i }),
     deleteConfirmationModal: () => screen.getByText(/Delete.*from the truststore\?/i),
     deleteConfirmationDeleteButton: () => screen.getByRole('button', { name: 'Delete' }),
-    deletingButton: () => screen.getByRole('button', { name: 'Deleting...' }),
     deleteCancelButton: () => screen.getByRole('button', { name: /Cancel/i }),
     deleteConfirmationQuery: () => screen.queryByText(/Remove.*from the truststore\?/i),
   };

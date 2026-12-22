@@ -15,7 +15,7 @@ describe('VeeamCapacityModal', () => {
     modalTitle: () => screen.getByText('Edit repository capacity'),
     editBtn: () => screen.getByLabelText('Edit repository capacity'),
     cancelBtn: () => screen.getByText('Cancel'),
-    editModalBtn: () => screen.getByLabelText('Update repository capacity'),
+    editModalBtn: () => screen.getByRole('button', { name: 'Confirm' }),
     capacityInput: () => screen.getByRole('spinbutton', { name: /Repository capacity/ }),
   };
 
@@ -226,9 +226,9 @@ describe('VeeamCapacityModal global error toast', () => {
     fireEvent.change(screen.getByRole('spinbutton', { name: /Repository capacity/ }), { target: { value: '200' } });
 
     await waitFor(() => {
-      expect(screen.getByLabelText('Update repository capacity')).toBeEnabled();
+      expect(screen.getByRole('button', { name: 'Confirm' })).toBeEnabled();
     });
-    fireEvent.click(screen.getByLabelText('Update repository capacity'));
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm' }));
 
     await waitFor(() => {
       expect(screen.getByText('Failed to update repository capacity: Access Denied')).toBeInTheDocument();

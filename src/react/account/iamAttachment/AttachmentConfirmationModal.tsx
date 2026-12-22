@@ -1,4 +1,4 @@
-import { Icon, LargerText, SecondaryText, Stack, spacing, Wrap } from '@scality/core-ui';
+import { Icon, LargerText, type ModalActions, SecondaryText, spacing } from '@scality/core-ui';
 
 import { Box, Button, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
@@ -164,36 +164,14 @@ function AttachmentConfirmationModal({
   const isAttachNotDone = attachmentOperationsFlat.find(
     (attachmentOperation) => !attachmentOperationsStatuses[attachmentOperation.id],
   );
-  const modalFooter = () => {
-    return (
-      <Wrap>
-        <p></p>
-        <Stack>
-          {isAttachNotDone ? (
-            <>
-              <Button variant="outline" onClick={handleClose} label="Cancel" />
-              <Button
-                icon={<Icon name="Arrow-right" />}
-                variant="primary"
-                onClick={attach}
-                label="Confirm"
-                disabled={loading}
-              />
-            </>
-          ) : (
-            <Button
-              icon={<Icon name="Arrow-right" />}
-              variant="primary"
-              onClick={() => navigate(redirectUrl)}
-              label="Exit"
-              disabled={loading}
-            />
-          )}
-          <></>
-        </Stack>
-      </Wrap>
-    );
-  };
+  const modalActions: ModalActions = isAttachNotDone
+    ? {
+        confirm: { label: 'Confirm', icon: 'Arrow-right', onClick: attach, disabled: loading },
+        cancel: { onClick: handleClose },
+      }
+    : {
+        confirm: { label: 'Exit', icon: 'Arrow-right', onClick: () => navigate(redirectUrl), disabled: loading },
+      };
 
   function AttachmentList() {
     const theme = useTheme();
@@ -316,7 +294,7 @@ function AttachmentConfirmationModal({
       <Modal
         wide
         close={handleClose}
-        footer={modalFooter()}
+        actions={modalActions}
         isOpen={isModalOpen}
         title={
           <Box display="flex" gap={8}>

@@ -1,6 +1,4 @@
 /* eslint-disable */
-import { Loader, Stack, Wrap } from '@scality/core-ui';
-import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
 import { useIsMutating } from 'react-query';
 import { CustomModal as Modal } from './Modal';
 
@@ -24,22 +22,16 @@ const DeleteConfirmation = ({ approve, cancel, show, titleText, isLoading }: Pro
     <Modal
       close={cancel}
       isOpen={true}
-      footer={
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" onClick={cancel} label="Cancel" />
-            <Button
-              disabled={loading || isLoading}
-              className="delete-confirmation-delete-button"
-              variant="danger"
-              onClick={() => approve()}
-              isLoading={isLoading}
-              label={isLoading ? 'Deleting...' : 'Delete'}
-            />
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: {
+          label: 'Delete',
+          variant: 'danger',
+          onClick: () => approve(),
+          disabled: loading || isLoading,
+          isLoading,
+        },
+        cancel: { onClick: cancel },
+      }}
       title="Confirmation"
     >
       {titleText}

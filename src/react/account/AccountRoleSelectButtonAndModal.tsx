@@ -1,7 +1,7 @@
-import { Banner, Icon, Stack, Tooltip, Wrap } from '@scality/core-ui';
-import { Box, Button, Table } from '@scality/core-ui/dist/next';
+import { Banner, Icon, Stack, Tooltip } from '@scality/core-ui';
+import { Box, Table } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { matchPath, useLocation } from 'react-router';
 import { useCurrentAccount, useDataServiceRole, useSetAssumedRolePromise } from '../DataServiceRoleProvider';
 import { useConfig } from '../next-architecture/ui/ConfigProvider';
@@ -120,12 +120,51 @@ export function AccountRoleSelectButtonAndModal({
   bigButton?: boolean;
   buttonLabel?: string;
 }) {
+  const { account } = useCurrentAccount();
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const accountName = account?.Name;
+
+  const handleClose = useCallback(() => {
+    setIsModalOpen(false);
+  }, []);
+
+  return (
+    <>
+      <AccountSelectorButton
+        $bigButton={bigButton}
+        variant="primary"
+        onClick={() => {
+          setIsModalOpen(true);
+        }}
+        label={
+          buttonLabel ? (
+            buttonLabel
+          ) : (
+            <>
+              {accountName}
+              <Box ml={12}>
+                <Icon name="Chevron-down" size="xs" />
+              </Box>
+            </>
+          )
+        }
+        icon={<Icon name="Account" />}
+      />
+      <AccountRoleSelectModal isOpen={isModalOpen} close={handleClose} />
+    </>
+  );
+}
+
+export function AccountRoleSelectModal({ isOpen, close }: { isOpen: boolean; close: () => void }) {
   const { accounts } = useAccounts();
   const { account } = useCurrentAccount();
   const { roleArn } = useDataServiceRole();
   const [assumedRoleArn, setAssumedRoleArn] = useState(roleArn);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const accountName = account?.Name;
+  const setRole = useSetAssumedRolePromise();
+  const navigateWithBasename = useBasenameRelativeNavigate();
+  const location = useLocation();
+  const { basePath } = useConfig();
   const [assumedAccount, setAssumedAccount] = useState(accountName);
 
   const accountRolesHash = accounts?.map((acc) => acc.Name + acc.Roles.map((role) => role.Arn).join(''))?.join('');
@@ -154,67 +193,57 @@ export function AccountRoleSelectButtonAndModal({
     return rows;
   }, [accountRolesHash]);
 
-  const handleClose = () => {
-    setIsModalOpen(false);
-  };
-
   const assumedRoleName = regexArn.exec(assumedRoleArn)?.groups?.name;
 
+  const handleContinue = useCallback(() => {
+    setRole({ roleArn: assumedRoleArn });
+    navigateWithBasename(
+      getPostAccountSwitchPath(stripBasePath(location.pathname, basePath), assumedAccount, assumedRoleName),
+    );
+    close();
+  }, [
+    setRole,
+    assumedRoleArn,
+    navigateWithBasename,
+    location.pathname,
+    basePath,
+    assumedAccount,
+    assumedRoleName,
+    close,
+  ]);
+
+  const actions = useMemo(
+    () => ({
+      confirm: {
+        label: 'Continue',
+        icon: 'Arrow-right' as const,
+        onClick: handleContinue,
+        disabled: assumedRoleArn === roleArn,
+      },
+      cancel: { onClick: close },
+    }),
+    [handleContinue, assumedRoleArn, roleArn, close],
+  );
+
   return (
-    <>
-      <AccountSelectorButton
-        $bigButton={bigButton}
-        variant="primary"
-        onClick={() => {
-          setIsModalOpen(true);
-        }}
-        label={
-          buttonLabel ? (
-            buttonLabel
-          ) : (
-            <>
-              {accountName}
-              <Box ml={12}>
-                <Icon name="Chevron-down" size="xs" />
-              </Box>
-            </>
-          )
-        }
-        icon={<Icon name="Account" />}
-      />
-      <Modal
-        wide
-        close={handleClose}
-        footer={
-          <ModalFooter
-            handleClose={handleClose}
-            roleArn={roleArn}
-            assumedAccount={assumedAccount}
-            assumedRoleArn={assumedRoleArn}
-            assumedRoleName={assumedRoleName}
-          />
-        }
-        isOpen={isModalOpen}
-        title="Select Account and Role to assume"
-      >
-        <ModalBody>
-          {assumedRoleName === STORAGE_USAGE_CONSUMER_ROLE && (
-            <Box mb={24}>
-              <Banner variant="warning" withDefaultIcon>
-                Data Browser unavailable for this role
-              </Banner>
-            </Box>
-          )}
-          <AccountRoleList
-            accountsWithRoles={accountsWithRoles}
-            onRowSelected={(rowData) => {
-              setAssumedRoleArn(rowData.original.roleArn);
-              setAssumedAccount(rowData.original.accountName);
-            }}
-          />
-        </ModalBody>
-      </Modal>
-    </>
+    <Modal wide close={close} actions={actions} isOpen={isOpen} title="Select Account and Role to assume">
+      <ModalBody>
+        {assumedRoleName === STORAGE_USAGE_CONSUMER_ROLE && (
+          <Box mb={24}>
+            <Banner variant="warning" withDefaultIcon>
+              Data Browser unavailable for this role
+            </Banner>
+          </Box>
+        )}
+        <AccountRoleList
+          accountsWithRoles={accountsWithRoles}
+          onRowSelected={(rowData) => {
+            setAssumedRoleArn(rowData.original.roleArn);
+            setAssumedAccount(rowData.original.accountName);
+          }}
+        />
+      </ModalBody>
+    </Modal>
   );
 }
 
@@ -248,36 +277,5 @@ export function getPostAccountSwitchPath(pathname: string, assumedAccount: strin
 
   return subRoute ? `/accounts/${assumedAccount}/${subRoute}` : bucketListPath;
 }
-
-const ModalFooter = ({ handleClose, assumedRoleArn, roleArn, assumedAccount, assumedRoleName }) => {
-  const setRole = useSetAssumedRolePromise();
-  const navigateWithBasename = useBasenameRelativeNavigate();
-  const location = useLocation();
-  const { basePath } = useConfig();
-
-  const handleAccountClick = (pathname: string) => {
-    navigateWithBasename(getPostAccountSwitchPath(pathname, assumedAccount, assumedRoleName));
-  };
-
-  return (
-    <Wrap>
-      <p></p>
-      <Stack>
-        <Button variant="outline" onClick={handleClose} label="Cancel" />
-        <Button
-          icon={<Icon name="Arrow-right" />}
-          variant="primary"
-          onClick={() => {
-            setRole({ roleArn: assumedRoleArn });
-            handleAccountClick(stripBasePath(location.pathname, basePath));
-            handleClose();
-          }}
-          label="Continue"
-          disabled={assumedRoleArn === roleArn}
-        />
-      </Stack>
-    </Wrap>
-  );
-};
 
 export default AccountRoleSelectButtonAndModal;

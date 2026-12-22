@@ -84,18 +84,7 @@ function DeleteAccountButtonAndModal({ account }: Props) {
           close={() => {
             deleteMutation.reset();
           }}
-          footer={
-            <Wrap>
-              <p></p>
-              <Button
-                variant="primary"
-                onClick={() => {
-                  deleteMutation.mutate();
-                }}
-                label="Retry"
-              />
-            </Wrap>
-          }
+          actions={{ confirm: { label: 'Retry', onClick: () => deleteMutation.mutate() } }}
         >
           {
             //@ts-expect-error fix this when you are working on it
