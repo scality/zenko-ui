@@ -60,7 +60,7 @@ jest.spyOn(hooks, 'useAccounts').mockReturnValue({
   ],
 } as any);
 
-import DataServiceRoleProvider, { useDataServiceRole, useAssumedRole, useAssumeRoleQuery, useCurrentAccount, useSetAssumedRole, _DataServiceRoleContext } from '../DataServiceRoleProvider';
+import DataServiceRoleProvider, { useDataServiceRole, useAssumedRole, useAssumeRoleQuery, useCurrentAccount, useSetAssumedRole, useSetAssumedRolePromise, _DataServiceRoleContext } from '../DataServiceRoleProvider';
 import * as dataBrowserLibrary from '@scality/data-browser-library';
 import { useConfig } from '../next-architecture/ui/ConfigProvider';
 
@@ -423,6 +423,7 @@ describe('switching accounts', () => {
   let renders: string[] = [];
   const pageOf = (accountName: string, roleArn: string, credentialsOf: string) =>
     `${accountName} | ${roleArn} | ${credentialsOf}`;
+  const rendersOfB = () => new Set(renders.filter((page) => page.startsWith('account-b')));
 
   const AccountPage = () => {
     const { accountName } = useParams();
@@ -430,7 +431,20 @@ describe('switching accounts', () => {
     const credentialsOf = useAssumedRole()?.Credentials?.AccessKeyId ?? 'nobody';
     const page = pageOf(accountName ?? '', roleArn, credentialsOf);
     renders.push(page);
-    return <div data-testid="page">{page}</div>;
+
+    const setRolePromise = useSetAssumedRolePromise();
+    const navigate = useNavigate();
+    // Same sequence as the role selector modal.
+    const switchToConsumerOfB = () => {
+      setRolePromise({ roleArn: consumerRole(ID_B) }).catch(() => {});
+      navigate('/accounts/account-b/buckets');
+    };
+    return (
+      <>
+        <div data-testid="page">{page}</div>
+        <button type="button" onClick={switchToConsumerOfB}>switch to B as consumer</button>
+      </>
+    );
   };
 
   const AccountList = () => {
@@ -564,6 +578,39 @@ describe('switching accounts', () => {
     await click(button);
     await waitFor(() => expect(screen.getByTestId('page')).toBeInTheDocument());
     expect(new Set(renders)).toEqual(new Set([expectedPage]));
+  });
+
+  it('renders the new account only with the role picked in the role selector', async () => {
+    await renderAccountA();
+    let answer = () => {};
+    mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+      if (params.roleArn === consumerRole(ID_B)) {
+        await new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+      }
+      return assumeRole(params);
+    });
+
+    await click('switch to B as consumer');
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    expect(rendersOfB()).toEqual(new Set());
+
+    await act(async () => answer());
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', consumerRole(ID_B), ID_B)]));
+  });
+
+  it('falls back to the default role of the new account when the picked role is refused', async () => {
+    await renderAccountA();
+    mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+      if (params.roleArn === consumerRole(ID_B)) throw new Error('403 Forbidden');
+      return assumeRole(params);
+    });
+
+    await click('switch to B as consumer');
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
   });
 
   it('keeps the inline form mounted when the user selects an account other than the one in the URL', async () => {

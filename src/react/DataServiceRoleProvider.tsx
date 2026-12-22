@@ -193,6 +193,8 @@ const DataServiceRoleProvider = ({
   const [role, setRoleState] = useState<{ roleArn: string }>({
     roleArn: '',
   });
+  // Role requested through setRolePromise and not answered by STS yet.
+  const [pendingRoleArn, setPendingRoleArn] = useState('');
   const { accounts } = useAccounts(noopBasedEventDispatcher);
   const params = useParams();
   const accountName = params?.accountName;
@@ -244,11 +246,13 @@ const DataServiceRoleProvider = ({
   // The inline form chooses its own account, whatever the URL says.
   const isRoleOfAnotherAccount =
     !inlineLoader && !!urlAccount && regexArn.exec(role.roleArn)?.groups?.account_id !== urlAccount.id;
+  const isUrlAccountRolePending =
+    !!urlAccount && regexArn.exec(pendingRoleArn)?.groups?.account_id === urlAccount.id;
 
   useEffect(() => {
     const storedRole = getRoleArnStored();
     if (accountName) {
-      if (urlAccount && (!role.roleArn || isRoleOfAnotherAccount)) {
+      if (urlAccount && !isUrlAccountRolePending && (!role.roleArn || isRoleOfAnotherAccount)) {
         setRoleState({ roleArn: urlAccount.Roles[0].Arn });
       }
     } else if (!role.roleArn && storedRole && accounts.length) {
@@ -265,7 +269,7 @@ const DataServiceRoleProvider = ({
     } else if (!storedRole && !role.roleArn && accounts.length) {
       setRoleState({ roleArn: accounts[0].Roles[0].Arn });
     }
-  }, [accounts, accountName, urlAccount, isRoleOfAnotherAccount, role.roleArn]);
+  }, [accounts, accountName, urlAccount, isRoleOfAnotherAccount, isUrlAccountRolePending, role.roleArn]);
 
   const { getS3Config } = useS3ConfigFromAssumeRoleResult();
 
@@ -345,16 +349,23 @@ const DataServiceRoleProvider = ({
     if (!newRole.roleArn) {
       return Promise.reject('Invalid role arn');
     }
-    const data = await queryClient.fetchQuery(['assumeRole', newRole.roleArn], async () =>
-      stsClient.assumeRoleWithWebIdentity({
-        idToken: notFalsyTypeGuard(await getToken()),
-        roleArn: newRole.roleArn,
-        RoleSessionName: roleSessionName,
-      }),
-    );
+    setPendingRoleArn(newRole.roleArn);
+    const data = await queryClient
+      .fetchQuery(['assumeRole', newRole.roleArn], async () =>
+        stsClient.assumeRoleWithWebIdentity({
+          idToken: notFalsyTypeGuard(await getToken()),
+          roleArn: newRole.roleArn,
+          RoleSessionName: roleSessionName,
+        }),
+      )
+      .catch((error) => {
+        setPendingRoleArn('');
+        throw error;
+      });
     flushSync(() => {
       setRoleArnStored(newRole.roleArn);
       setRoleState(newRole);
+      setPendingRoleArn('');
     });
     return getS3Config(data, newRole.roleArn);
   };
