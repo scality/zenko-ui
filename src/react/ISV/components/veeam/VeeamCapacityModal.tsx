@@ -112,7 +112,9 @@ export const VeeamCapacityModalInternal = ({
           actions={{
             confirm: {
               label: 'Confirm',
-              onClick: handleSubmit(onSubmit),
+              onClick: () => {
+                handleSubmit(onSubmit)();
+              },
               disabled: !isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit')),
             },
             cancel: { onClick: () => setIsCapacityModalOpen(false) },
