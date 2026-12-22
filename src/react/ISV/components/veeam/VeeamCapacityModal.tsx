@@ -60,7 +60,7 @@ export const VeeamCapacityModalInternal = ({
   useEffect(() => {
     reset({ capacity: capacityValue, capacityUnit });
   }, [capacityValue, capacityUnit, reset]);
-  const { mutateAsync } = usePutObject({ meta: { suppressGlobalError: true } });
+  const { mutateAsync, isPending } = usePutObject({ meta: { suppressGlobalError: true } });
   const { showToast } = useToast();
 
   const onSubmit = ({ capacity, capacityUnit }: VeeamCapacityForm) => {
@@ -113,6 +113,7 @@ export const VeeamCapacityModalInternal = ({
             confirm: {
               label: 'Confirm',
               onClick: () => handleSubmit(onSubmit)(),
+              isLoading: isPending,
               disabled: !isValid || (capacityValue === watch('capacity') && capacityUnit === watch('capacityUnit')),
             },
             cancel: { onClick: () => setIsCapacityModalOpen(false) },

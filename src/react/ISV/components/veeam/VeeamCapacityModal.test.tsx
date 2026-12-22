@@ -78,6 +78,16 @@ describe('VeeamCapacityModal', () => {
       );
     });
   });
+  it('should disable confirm while the capacity is being saved', async () => {
+    mockUsePutObject.mockReturnValue({ ...mockUsePutObject(), isPending: true });
+    await userEvent.click(selectors.editBtn());
+
+    await userEvent.clear(selectors.capacityInput());
+    await userEvent.type(selectors.capacityInput(), '2.2');
+
+    expect(selectors.editModalBtn()).toBeDisabled();
+  });
+
   it('should validate capacity value correctly : number less than 1', async () => {
     const user = userEvent.setup();
     await user.click(selectors.editBtn());

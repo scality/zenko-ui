@@ -171,7 +171,7 @@ function AttachmentConfirmationModal({
   );
   const modalActions: ModalActions = isAttachNotDone
     ? {
-        confirm: { label: 'Confirm', icon: 'Arrow-right', onClick: attach, disabled: loading },
+        confirm: { label: 'Confirm', icon: 'Arrow-right', onClick: attach, disabled: loading, isLoading: loading },
         cancel: { onClick: handleClose },
       }
     : {
