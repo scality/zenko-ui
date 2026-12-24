@@ -1,8 +1,8 @@
 import { createContext, useContext, useMemo } from 'react';
-import type { UseMutationResult } from 'react-query';
 import {
   type ArtescaLibraryHooks,
   ArtescaLibraryNotAvailable,
+  type LibraryMutation,
   type NewCredentialsStatus,
   useArtescaLibrary,
 } from '../../next-architecture/ui/ArtescaLibraryProvider';
@@ -11,7 +11,7 @@ type VeeamCredentialContextValue = {
   isCredentialsValid: boolean;
   isCheckingCredentials: boolean;
   isCredentialCheckError: boolean;
-  changeCredentialsMutation: UseMutationResult<unknown, unknown, { username: string; password: string }> | null;
+  changeCredentialsMutation: LibraryMutation<{ username: string; password: string }> | null;
   newCredentialsStatus: NewCredentialsStatus;
 };
 

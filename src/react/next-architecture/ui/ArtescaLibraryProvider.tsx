@@ -1,14 +1,26 @@
 import { ErrorPage500 } from '@scality/core-ui/dist/components/error-pages/ErrorPage500.component';
 import * as ModuleFederation from '@scality/module-federation';
 import { ErrorBoundary } from 'react-error-boundary';
-import type { UseMutationResult } from 'react-query';
 
 export type NewCredentialsStatus = 'IDLE' | 'WAITING' | 'VALID' | 'INVALID' | 'ERROR';
+
+/**
+ * The library's mutation as this app uses it, typed by shape so it fits a library built on react-query 3
+ * (`isLoading`) or on TanStack Query v5 (`isPending`): the library moves to v5 on its own release schedule.
+ * Remove once the shared library hooks return v5 statuses (HD-4792, ARTESCA-18903).
+ */
+export type LibraryMutation<TVariables> = {
+  mutate: (variables: TVariables, options?: { onSuccess?: () => void; onError?: (error: unknown) => void }) => void;
+  status: string;
+  isLoading?: boolean;
+  isPending?: boolean;
+  error?: unknown;
+};
 
 export type ArtescaLibraryHooks = {
   useArtescaPlusVeeamDefaultOrOpenMode: () => {
     artescaPlusVeeamDefaultOrOpenMode: 'default' | 'open' | null;
-    artescaPlusVeeamDefaultOrOpenModeStatus: 'loading' | 'error' | 'success';
+    artescaPlusVeeamDefaultOrOpenModeStatus: 'loading' | 'pending' | 'error' | 'success';
   };
   useIsVeeamCredentialsValid: () => {
     data: { isVeeamCredentialsValid: boolean } | undefined;
@@ -16,7 +28,7 @@ export type ArtescaLibraryHooks = {
     isError: boolean;
   };
   useChangeVeeamCredentials: (params: { onNewCredentialsValid: () => void }) => {
-    changeCredentialsMutation: UseMutationResult<unknown, unknown, { username: string; password: string }>;
+    changeCredentialsMutation: LibraryMutation<{ username: string; password: string }>;
     newCredentialsStatus: NewCredentialsStatus;
   };
   ARTESCA_PLUS_VEEAM_S3_ENDPOINT_NAME: string;
