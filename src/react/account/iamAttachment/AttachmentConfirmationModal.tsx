@@ -70,8 +70,17 @@ function AttachmentConfirmationModal({
     {},
   );
 
-  const attachUserPolicyMutation = useMutation(
-    ({ action, type, id }: { action: AttachmentAction; type: EntityType; entityName: string; id: string }) => {
+  const attachUserPolicyMutation = useMutation({
+    mutationFn: ({
+      action,
+      type,
+      id,
+    }: {
+      action: AttachmentAction;
+      type: EntityType;
+      entityName: string;
+      id: string;
+    }) => {
       if (action === AttachmentAction.ADD && type === 'user') {
         return IAMClient.attachUserPolicy(id, resourceId);
       } else if (action === AttachmentAction.REMOVE && type === 'user') {
@@ -99,34 +108,37 @@ function AttachmentConfirmationModal({
       }
       throw new Error(`Attachment to ${type} is not yet supported`);
     },
-    {
-      onSettled: (_, error, flatEntity) => {
-        setAttachmentOperationsStatuses((statuses) => ({
-          ...statuses,
-          [flatEntity.id]: error ? 'Error' : 'Success',
-        }));
-        if (resourceType === 'policy') {
-          queryClient.invalidateQueries(getListEntitiesForPolicyQuery(resourceId, IAMClient));
-          queryClient.refetchQueries(getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient));
-          if (flatEntity.type === 'user') {
-            queryClient.refetchQueries(
-              getListAttachedUserPoliciesQuery(flatEntity.id, notFalsyTypeGuard(account).Name, IAMClient),
-            );
-          }
+    onSettled: (_, error, flatEntity) => {
+      setAttachmentOperationsStatuses((statuses) => ({
+        ...statuses,
+        [flatEntity.id]: error ? 'Error' : 'Success',
+      }));
+      if (resourceType === 'policy') {
+        queryClient.invalidateQueries({ queryKey: getListEntitiesForPolicyQuery(resourceId, IAMClient).queryKey });
+        queryClient.refetchQueries({
+          queryKey: getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient).queryKey,
+        });
+        if (flatEntity.type === 'user') {
+          queryClient.refetchQueries({
+            queryKey: getListAttachedUserPoliciesQuery(flatEntity.id, notFalsyTypeGuard(account).Name, IAMClient)
+              .queryKey,
+          });
         }
-        if (resourceType === 'user') {
-          queryClient.invalidateQueries(
-            getListAttachedUserPoliciesQuery(resourceId, notFalsyTypeGuard(account).Name, IAMClient),
-          );
-          queryClient.invalidateQueries(getUserListGroupsQuery(resourceId, IAMClient));
-          if (flatEntity.type === 'policy') {
-            queryClient.refetchQueries(getListEntitiesForPolicyQuery(flatEntity.id, IAMClient));
-            queryClient.invalidateQueries(getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient).queryKey);
-          }
+      }
+      if (resourceType === 'user') {
+        queryClient.invalidateQueries({
+          queryKey: getListAttachedUserPoliciesQuery(resourceId, notFalsyTypeGuard(account).Name, IAMClient).queryKey,
+        });
+        queryClient.invalidateQueries({ queryKey: getUserListGroupsQuery(resourceId, IAMClient).queryKey });
+        if (flatEntity.type === 'policy') {
+          queryClient.refetchQueries({ queryKey: getListEntitiesForPolicyQuery(flatEntity.id, IAMClient).queryKey });
+          queryClient.invalidateQueries({
+            queryKey: getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient).queryKey,
+          });
         }
-      },
+      }
     },
-  );
+  });
 
   const attachmentOperationsFlat: {
     action: AttachmentAction;
