@@ -1,8 +1,10 @@
+import { renderHook as renderRtlHook, waitFor } from '@testing-library/react';
 import { act, renderHook } from '@testing-library/react-hooks';
 import React from 'react';
-import { QueryClient, QueryClientProvider } from 'react-query';
+import type { QueryClient } from 'react-query';
 import { useAssumeRoleQuery } from '../../DataServiceRoleProvider';
 import { useIAMClient } from '../../IAMProvider';
+import { createTestQueryClient, QueryClientTestProvider } from '../../utils/testQueryClient';
 import { useIAMUser } from './useIAMUser';
 
 // Mock dependencies
@@ -18,21 +20,11 @@ describe('useIAMUser', () => {
   let queryClient: QueryClient;
 
   beforeEach(() => {
-    queryClient = new QueryClient({
-      defaultOptions: {
-        queries: {
-          retry: false,
-          cacheTime: 0,
-        },
-        mutations: {
-          retry: false,
-        },
-      },
-    });
+    queryClient = createTestQueryClient({ defaultOptions: { queries: { cacheTime: 0 } } });
   });
 
   const wrapper = ({ children }: { children: React.ReactNode }) =>
-    React.createElement(QueryClientProvider, { client: queryClient }, children);
+    React.createElement(QueryClientTestProvider, { client: queryClient }, children);
 
   const mockIAMClient = {
     login: jest.fn(),
@@ -70,6 +62,30 @@ describe('useIAMUser', () => {
     expect(result.current.getIAMUsersMutation.status).toBe('idle');
     expect(result.current.IAMUsers).toEqual([]);
     expect(result.current.accessKeys).toBeNull();
+  });
+
+  it('tells the caller to generate a key when the user has no active access key', async () => {
+    mockIAMClient.listAccessKeys.mockResolvedValue({
+      AccessKeyMetadata: [{ AccessKeyId: 'key1', Status: 'Inactive' }],
+    });
+    const onShouldGenerateKey = jest.fn();
+
+    renderRtlHook(() => useIAMUser({ IAMUserName: 'test-user', onShouldGenerateKey }), { wrapper });
+
+    await waitFor(() => expect(onShouldGenerateKey).toHaveBeenCalledWith(true));
+    expect(onShouldGenerateKey).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the caller not to generate a key when the user has an active access key', async () => {
+    mockIAMClient.listAccessKeys.mockResolvedValue({
+      AccessKeyMetadata: [{ AccessKeyId: 'key1', Status: 'Active' }],
+    });
+    const onShouldGenerateKey = jest.fn();
+
+    const { result } = renderRtlHook(() => useIAMUser({ IAMUserName: 'test-user', onShouldGenerateKey }), { wrapper });
+
+    await waitFor(() => expect(onShouldGenerateKey).toHaveBeenCalledWith(false));
+    expect(result.current.accessKeys).toEqual(['key1']);
   });
 
   it('should get IAM user list through mutation', async () => {
