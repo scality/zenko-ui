@@ -1,6 +1,7 @@
 import { extractPemParts, parseCertificateFromPEM } from '@scality/certchain';
 import { useEffect, useMemo, useState } from 'react';
 import { useK8sSecretQueries } from '../queries';
+import { toLoadStatus } from '../utils/queryStatus';
 import type { ParsedCertificatesBundleWithIndex } from './Truststore';
 
 export type ZenkoCRCertificateBundle = {
@@ -114,7 +115,7 @@ export const useParseSecretCertificates = (
 
   const secretQueries = useK8sSecretQueries(secretNames);
 
-  const isLoading = secretQueries.status === 'loading';
+  const isLoading = toLoadStatus(secretQueries) === 'loading';
   const hasErrors = secretQueries.status === 'error';
 
   useEffect(() => {

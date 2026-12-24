@@ -1,9 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { rest } from 'msw';
 import { setupServer } from 'msw/node';
-import type { ReactNode } from 'react';
-import { QueryClient } from 'react-query';
-import { QueryClientProvider } from '../../../../QueryClientProvider';
+import { createQueryWrapper } from '../../../utils/testQueryClient';
 import { ServiceError } from '../api/crrConfiguratorClient';
 import type { VerifyRequestBody } from '../api/types';
 import { useCRRConfigurationVerifyMutation } from './useCRRConfigurationVerifyMutation';
@@ -15,14 +13,7 @@ beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
-const buildWrapper = () => {
-  const queryClient = new QueryClient({
-    defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
-  });
-  return ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
-  );
-};
+const buildWrapper = () => createQueryWrapper();
 
 const VERIFY_BODY: VerifyRequestBody = {
   destinationConnection: {

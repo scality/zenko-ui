@@ -1,7 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
-import { createElement, type ReactNode } from 'react';
-import { QueryClient, QueryClientProvider } from 'react-query';
 import type { ZenkoCR } from '../../../truststore/Truststore';
+import { createQueryWrapper, createTestQueryClient } from '../../../utils/testQueryClient';
 import {
   isCertificateAlreadyImported,
   useImportDestinationCertificateMutation,
@@ -62,14 +61,9 @@ describe('useImportDestinationCertificateMutation', () => {
   });
 
   const renderImport = () => {
-    const client = new QueryClient({
-      defaultOptions: {
-        queries: { retry: false, staleTime: Infinity },
-        mutations: { retry: false },
-      },
-    });
+    const client = createTestQueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
     client.setQueryData(['zenkoCR'], withCerts([CERT]));
-    const wrapper = ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children);
+    const wrapper = createQueryWrapper(client);
     return renderHook(() => useImportDestinationCertificateMutation(), {
       wrapper,
     });
