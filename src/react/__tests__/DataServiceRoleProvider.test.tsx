@@ -1,7 +1,8 @@
-import { render, screen, waitFor, renderHook } from '@testing-library/react';
+import { act, render, screen, waitFor, renderHook } from '@testing-library/react';
+import { useEffect } from 'react';
 import { QueryClient } from 'react-query';
 import { QueryClientProvider } from '../../QueryClientProvider';
-import { MemoryRouter, Route, Routes } from 'react-router';
+import { MemoryRouter, Route, Routes, useNavigate, useParams } from 'react-router';
 import { ThemeProvider } from 'styled-components';
 import { coreUIAvailableThemes } from '@scality/core-ui/dist/style/theme';
 import * as hooks from '../utils/hooks';
@@ -59,7 +60,7 @@ jest.spyOn(hooks, 'useAccounts').mockReturnValue({
   ],
 } as any);
 
-import DataServiceRoleProvider, { useDataServiceRole, useAssumedRole, useAssumeRoleQuery, useCurrentAccount, _DataServiceRoleContext } from '../DataServiceRoleProvider';
+import DataServiceRoleProvider, { useDataServiceRole, useAssumedRole, useAssumeRoleQuery, useCurrentAccount, useSetAssumedRole, useSetAssumedRolePromise, _DataServiceRoleContext } from '../DataServiceRoleProvider';
 import * as dataBrowserLibrary from '@scality/data-browser-library';
 import { useConfig } from '../next-architecture/ui/ConfigProvider';
 
@@ -408,6 +409,243 @@ describe('DataServiceRoleProvider', () => {
 
     expect(screen.queryByTestId('child-content')).not.toBeInTheDocument();
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
+  });
+});
+
+describe('switching accounts', () => {
+  const ID_A = '000000000001';
+  const ID_B = '000000000002';
+  const ID_NEW = '000000000003';
+  const managerRole = (accountId: string) => `arn:aws:iam::${accountId}:role/scality-internal/storage-manager-role`;
+  const consumerRole = (accountId: string) => `arn:aws:iam::${accountId}:role/scality-internal/data-consumer-role`;
+
+  // One entry per render: account in the URL, role, and account the credentials belong to.
+  let renders: string[] = [];
+  const pageOf = (accountName: string, roleArn: string, credentialsOf: string) =>
+    `${accountName} | ${roleArn} | ${credentialsOf}`;
+  const rendersOfB = () => new Set(renders.filter((page) => page.startsWith('account-b')));
+
+  const AccountPage = () => {
+    const { accountName } = useParams();
+    const { roleArn } = useDataServiceRole();
+    const credentialsOf = useAssumedRole()?.Credentials?.AccessKeyId ?? 'nobody';
+    const page = pageOf(accountName ?? '', roleArn, credentialsOf);
+    renders.push(page);
+
+    const setRolePromise = useSetAssumedRolePromise();
+    const navigate = useNavigate();
+    // Same sequence as the role selector modal.
+    const switchToConsumerOfB = () => {
+      setRolePromise({ roleArn: consumerRole(ID_B) }).catch(() => {});
+      navigate('/accounts/account-b/buckets');
+    };
+    return (
+      <>
+        <div data-testid="page">{page}</div>
+        <button type="button" onClick={switchToConsumerOfB}>switch to B as consumer</button>
+      </>
+    );
+  };
+
+  const AccountList = () => {
+    const setRole = useSetAssumedRole();
+    const navigate = useNavigate();
+    const open = (accountName: string, roleArn: string) => () => {
+      setRole({ roleArn });
+      navigate(`/accounts/${accountName}/buckets`);
+    };
+    return (
+      <>
+        <button type="button" onClick={open('account-b', managerRole(ID_B))}>open B</button>
+        <button type="button" onClick={open('account-b', consumerRole(ID_B))}>open B as consumer</button>
+        <button type="button" onClick={open('new-account', managerRole(ID_NEW))}>open new account</button>
+      </>
+    );
+  };
+
+  const Navigation = () => {
+    const navigate = useNavigate();
+    return (
+      <>
+        <button type="button" onClick={() => navigate('/accounts')}>accounts</button>
+        <button type="button" onClick={() => navigate(-2)}>back to A</button>
+      </>
+    );
+  };
+
+  const click = (name: string) => act(async () => screen.getByText(name).click());
+
+  const renderAccountA = async () => {
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ThemeProvider theme={theme}>
+          <MemoryRouter initialEntries={['/accounts/account-a/buckets']}>
+            <Navigation />
+            <Routes>
+              <Route
+                path="accounts/:accountName/buckets"
+                element={
+                  <DataServiceRoleProvider>
+                    <AccountPage />
+                  </DataServiceRoleProvider>
+                }
+              />
+              <Route
+                path="accounts"
+                element={
+                  <DataServiceRoleProvider>
+                    <AccountList />
+                  </DataServiceRoleProvider>
+                }
+              />
+            </Routes>
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('page')).toHaveTextContent(pageOf('account-a', managerRole(ID_A), ID_A)),
+    );
+    renders = [];
+  };
+
+  const assumeRole = async ({ roleArn }: { roleArn: string }) => ({
+    Credentials: {
+      ...MOCK_STS_CREDENTIALS.Credentials,
+      AccessKeyId: hooks.regexArn.exec(roleArn)?.groups?.account_id,
+    },
+  });
+
+  beforeEach(() => {
+    renders = [];
+    mockAssumeRoleWithWebIdentity.mockImplementation(assumeRole);
+    jest.spyOn(hooks, 'useAccounts').mockReturnValue({
+      accounts: [
+        { Name: 'account-a', id: ID_A, Roles: [{ Name: 'storage-manager-role', Arn: managerRole(ID_A) }] },
+        { Name: 'account-b', id: ID_B, Roles: [{ Name: 'storage-manager-role', Arn: managerRole(ID_B) }] },
+      ],
+    } as any);
+  });
+
+  it('does not render the page of the new account before its credentials are available', async () => {
+    await renderAccountA();
+    let answer = () => {};
+    mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return assumeRole(params);
+    });
+
+    await click('accounts');
+    await click('open B');
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    expect(renders).toEqual([]);
+
+    await act(async () => answer());
+    await waitFor(() => expect(screen.getByTestId('page')).toBeInTheDocument());
+    expect(new Set(renders)).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
+  });
+
+  it('follows the account in the URL when going back to the previous account', async () => {
+    await renderAccountA();
+    await click('accounts');
+    await click('open B');
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    renders = [];
+
+    await click('back to A');
+    await waitFor(() => expect(screen.getByTestId('page')).toBeInTheDocument());
+    expect(new Set(renders)).toEqual(new Set([pageOf('account-a', managerRole(ID_A), ID_A)]));
+  });
+
+  it('leaves the loader without the credentials of the previous account when AssumeRole fails', async () => {
+    await renderAccountA();
+    mockAssumeRoleWithWebIdentity.mockRejectedValue(new Error('403 Forbidden'));
+
+    await click('accounts');
+    await click('open B');
+    await waitFor(() => expect(screen.getByTestId('page')).toBeInTheDocument());
+    expect(new Set(renders)).toEqual(new Set([pageOf('account-b', managerRole(ID_B), 'nobody')]));
+  });
+
+  it.each([
+    ['another role of the account', 'open B as consumer', pageOf('account-b', consumerRole(ID_B), ID_B)],
+    ['the role of an account not listed yet', 'open new account', pageOf('new-account', managerRole(ID_NEW), ID_NEW)],
+  ])('keeps %s when it was set explicitly', async (_, button, expectedPage) => {
+    await renderAccountA();
+    await click('accounts');
+    await click(button);
+    await waitFor(() => expect(screen.getByTestId('page')).toBeInTheDocument());
+    expect(new Set(renders)).toEqual(new Set([expectedPage]));
+  });
+
+  it('renders the new account only with the role picked in the role selector', async () => {
+    await renderAccountA();
+    let answer = () => {};
+    mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+      if (params.roleArn === consumerRole(ID_B)) {
+        await new Promise<void>((resolve) => {
+          answer = resolve;
+        });
+      }
+      return assumeRole(params);
+    });
+
+    await click('switch to B as consumer');
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
+    expect(rendersOfB()).toEqual(new Set());
+
+    await act(async () => answer());
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', consumerRole(ID_B), ID_B)]));
+  });
+
+  it('falls back to the default role of the new account when the picked role is refused', async () => {
+    await renderAccountA();
+    mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+      if (params.roleArn === consumerRole(ID_B)) throw new Error('403 Forbidden');
+      return assumeRole(params);
+    });
+
+    await click('switch to B as consumer');
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
+  });
+
+  it('keeps the inline form mounted when the user selects an account other than the one in the URL', async () => {
+    const onMount = jest.fn();
+    const InlineForm = () => {
+      const setRole = useSetAssumedRole();
+      const { roleArn } = useDataServiceRole();
+      useEffect(() => {
+        onMount();
+      }, []);
+      return <button type="button" onClick={() => setRole({ roleArn: managerRole(ID_B) })}>{roleArn}</button>;
+    };
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ThemeProvider theme={theme}>
+          <MemoryRouter initialEntries={['/accounts/account-a']}>
+            <Routes>
+              <Route
+                path="accounts/:accountName"
+                element={
+                  <DataServiceRoleProvider inlineLoader>
+                    <InlineForm />
+                  </DataServiceRoleProvider>
+                }
+              />
+            </Routes>
+          </MemoryRouter>
+        </ThemeProvider>
+      </QueryClientProvider>,
+    );
+    await waitFor(() => expect(screen.getByText(managerRole(ID_A))).toBeInTheDocument());
+
+    await click(managerRole(ID_A));
+    await waitFor(() => expect(screen.getByText(managerRole(ID_B))).toBeInTheDocument());
+    expect(onMount).toHaveBeenCalledTimes(1);
   });
 });
 
