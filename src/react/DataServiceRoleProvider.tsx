@@ -344,6 +344,9 @@ const DataServiceRoleProvider = ({
   }, [credentialProvider]);
 
   const setRole = (role: { roleArn: string }) => {
+    // Replaces a role still requested through setRolePromise.
+    lastRoleRequestRef.current++;
+    setPendingRoleArn('');
     setRoleArnStored(role.roleArn);
     setRoleState(role);
   };

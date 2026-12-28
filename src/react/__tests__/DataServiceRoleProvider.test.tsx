@@ -686,6 +686,33 @@ describe('switching accounts', () => {
       expect(screen.getByTestId('page')).toBe(page);
       expect(page).toHaveTextContent(pageOf('account-a', consumerRole(ID_A), ID_A));
     });
+
+    it('keeps the role of the account opened from the account list afterwards', async () => {
+      await renderAccountA();
+      await click('switch to B as consumer');
+      await click('accounts');
+      await click('open B');
+      await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+
+      await answer(consumerRole(ID_B));
+      expect(rendersOf('account-b')).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
+    });
+
+    it('loads the account again after its role was replaced from the account list', async () => {
+      await renderAccountA();
+      await click('switch to B as consumer');
+      await click('accounts');
+      await click('open B');
+      await click('back');
+      await click('back');
+      await click('back');
+      await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-a'));
+
+      await click('forward');
+      await waitFor(() =>
+        expect(screen.getByTestId('page')).toHaveTextContent(pageOf('account-b', managerRole(ID_B), ID_B)),
+      );
+    });
   });
 
   it('keeps the inline form mounted when the user selects an account other than the one in the URL', async () => {
