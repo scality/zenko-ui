@@ -195,6 +195,7 @@ const DataServiceRoleProvider = ({
   });
   // Role requested through setRolePromise and not answered by STS yet.
   const [pendingRoleArn, setPendingRoleArn] = useState('');
+  const lastRoleRequestRef = useRef(0);
   const { accounts } = useAccounts(noopBasedEventDispatcher);
   const params = useParams();
   const accountName = params?.accountName;
@@ -243,6 +244,8 @@ const DataServiceRoleProvider = ({
   // Undefined for an account that was just created: the list does not have it yet, and
   // the role set by its creation has to be kept.
   const urlAccount = accountName ? accounts.find((account) => account.Name === accountName) : undefined;
+  const urlAccountIdRef = useRef<string | undefined>(undefined);
+  urlAccountIdRef.current = inlineLoader ? undefined : urlAccount?.id;
   // The inline form chooses its own account, whatever the URL says.
   const isRoleOfAnotherAccount =
     !inlineLoader && !!urlAccount && regexArn.exec(role.roleArn)?.groups?.account_id !== urlAccount.id;
@@ -349,6 +352,7 @@ const DataServiceRoleProvider = ({
     if (!newRole.roleArn) {
       return Promise.reject('Invalid role arn');
     }
+    const request = ++lastRoleRequestRef.current;
     setPendingRoleArn(newRole.roleArn);
     const data = await queryClient
       .fetchQuery(['assumeRole', newRole.roleArn], async () =>
@@ -359,14 +363,21 @@ const DataServiceRoleProvider = ({
         }),
       )
       .catch((error) => {
-        setPendingRoleArn('');
+        if (request === lastRoleRequestRef.current) setPendingRoleArn('');
         throw error;
       });
-    flushSync(() => {
-      setRoleArnStored(newRole.roleArn);
-      setRoleState(newRole);
-      setPendingRoleArn('');
-    });
+    // Ignore the answer when the user picked another role or left the account meanwhile.
+    if (request === lastRoleRequestRef.current) {
+      const urlAccountId = urlAccountIdRef.current;
+      const hasLeftAccount = !!urlAccountId && regexArn.exec(newRole.roleArn)?.groups?.account_id !== urlAccountId;
+      flushSync(() => {
+        if (!hasLeftAccount) {
+          setRoleArnStored(newRole.roleArn);
+          setRoleState(newRole);
+        }
+        setPendingRoleArn('');
+      });
+    }
     return getS3Config(data, newRole.roleArn);
   };
 

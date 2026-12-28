@@ -415,7 +415,8 @@ describe('DataServiceRoleProvider', () => {
 describe('switching accounts', () => {
   const ID_A = '000000000001';
   const ID_B = '000000000002';
-  const ID_NEW = '000000000003';
+  const ID_C = '000000000003';
+  const ID_NEW = '000000000004';
   const managerRole = (accountId: string) => `arn:aws:iam::${accountId}:role/scality-internal/storage-manager-role`;
   const consumerRole = (accountId: string) => `arn:aws:iam::${accountId}:role/scality-internal/data-consumer-role`;
 
@@ -423,7 +424,7 @@ describe('switching accounts', () => {
   let renders: string[] = [];
   const pageOf = (accountName: string, roleArn: string, credentialsOf: string) =>
     `${accountName} | ${roleArn} | ${credentialsOf}`;
-  const rendersOfB = () => new Set(renders.filter((page) => page.startsWith('account-b')));
+  const rendersOf = (accountName: string) => new Set(renders.filter((page) => page.startsWith(accountName)));
 
   const AccountPage = () => {
     const { accountName } = useParams();
@@ -435,14 +436,16 @@ describe('switching accounts', () => {
     const setRolePromise = useSetAssumedRolePromise();
     const navigate = useNavigate();
     // Same sequence as the role selector modal.
-    const switchToConsumerOfB = () => {
-      setRolePromise({ roleArn: consumerRole(ID_B) }).catch(() => {});
-      navigate('/accounts/account-b/buckets');
+    const switchTo = (accountName: string, roleArn: string) => () => {
+      setRolePromise({ roleArn }).catch(() => {});
+      navigate(`/accounts/${accountName}/buckets`);
     };
     return (
       <>
         <div data-testid="page">{page}</div>
-        <button type="button" onClick={switchToConsumerOfB}>switch to B as consumer</button>
+        <button type="button" onClick={switchTo('account-a', consumerRole(ID_A))}>switch to A as consumer</button>
+        <button type="button" onClick={switchTo('account-b', consumerRole(ID_B))}>switch to B as consumer</button>
+        <button type="button" onClick={switchTo('account-c', consumerRole(ID_C))}>switch to C as consumer</button>
       </>
     );
   };
@@ -469,6 +472,8 @@ describe('switching accounts', () => {
       <>
         <button type="button" onClick={() => navigate('/accounts')}>accounts</button>
         <button type="button" onClick={() => navigate(-2)}>back to A</button>
+        <button type="button" onClick={() => navigate(-1)}>back</button>
+        <button type="button" onClick={() => navigate(1)}>forward</button>
       </>
     );
   };
@@ -523,6 +528,7 @@ describe('switching accounts', () => {
       accounts: [
         { Name: 'account-a', id: ID_A, Roles: [{ Name: 'storage-manager-role', Arn: managerRole(ID_A) }] },
         { Name: 'account-b', id: ID_B, Roles: [{ Name: 'storage-manager-role', Arn: managerRole(ID_B) }] },
+        { Name: 'account-c', id: ID_C, Roles: [{ Name: 'storage-manager-role', Arn: managerRole(ID_C) }] },
       ],
     } as any);
   });
@@ -594,11 +600,11 @@ describe('switching accounts', () => {
 
     await click('switch to B as consumer');
     expect(screen.getByText(/loading/i)).toBeInTheDocument();
-    expect(rendersOfB()).toEqual(new Set());
+    expect(rendersOf('account-b')).toEqual(new Set());
 
     await act(async () => answer());
     await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
-    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', consumerRole(ID_B), ID_B)]));
+    expect(rendersOf('account-b')).toEqual(new Set([pageOf('account-b', consumerRole(ID_B), ID_B)]));
   });
 
   it('falls back to the default role of the new account when the picked role is refused', async () => {
@@ -610,7 +616,76 @@ describe('switching accounts', () => {
 
     await click('switch to B as consumer');
     await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
-    expect(rendersOfB()).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
+    expect(rendersOf('account-b')).toEqual(new Set([pageOf('account-b', managerRole(ID_B), ID_B)]));
+  });
+
+  it('uses the default role when the user comes back to an account whose role was picked in the role selector', async () => {
+    await renderAccountA();
+    await click('switch to B as consumer');
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-b'));
+    await click('back');
+    await waitFor(() => expect(screen.getByTestId('page')).toHaveTextContent('account-a'));
+
+    await click('forward');
+    await waitFor(() =>
+      expect(screen.getByTestId('page')).toHaveTextContent(pageOf('account-b', managerRole(ID_B), ID_B)),
+    );
+  });
+
+  describe('when the user leaves the new account before its picked role is answered', () => {
+    let answers: Record<string, { accept: () => void; refuse: () => void }> = {};
+    const answer = (roleArn: string, reply: 'accept' | 'refuse' = 'accept') =>
+      act(async () => answers[roleArn][reply]());
+
+    beforeEach(() => {
+      answers = {};
+      mockAssumeRoleWithWebIdentity.mockImplementation(async (params) => {
+        if (params.roleArn.endsWith('data-consumer-role')) {
+          await new Promise<void>((resolve, reject) => {
+            answers[params.roleArn] = { accept: resolve, refuse: () => reject(new Error('403 Forbidden')) };
+          });
+        }
+        return assumeRole(params);
+      });
+    });
+
+    it.each(['accept', 'refuse'] as const)('waits for the last picked role (earlier one: %s)', async (reply) => {
+      await renderAccountA();
+      await click('switch to B as consumer');
+      await click('back');
+      await click('switch to C as consumer');
+
+      await answer(consumerRole(ID_B), reply);
+      expect(rendersOf('account-c')).toEqual(new Set());
+
+      await answer(consumerRole(ID_C));
+      expect(rendersOf('account-c')).toEqual(new Set([pageOf('account-c', consumerRole(ID_C), ID_C)]));
+    });
+
+    it('keeps the last picked role when the earlier one is answered after it', async () => {
+      await renderAccountA();
+      await click('switch to B as consumer');
+      await click('back');
+      await click('switch to C as consumer');
+
+      await answer(consumerRole(ID_C));
+      await answer(consumerRole(ID_B));
+      expect(screen.getByTestId('page')).toHaveTextContent('account-c');
+      expect(rendersOf('account-c')).toEqual(new Set([pageOf('account-c', consumerRole(ID_C), ID_C)]));
+    });
+
+    it('keeps the page and the role of the account the user came back to', async () => {
+      await renderAccountA();
+      await click('switch to A as consumer');
+      await answer(consumerRole(ID_A));
+      await click('switch to B as consumer');
+      await click('back');
+      const page = screen.getByTestId('page');
+
+      await answer(consumerRole(ID_B));
+      expect(screen.getByTestId('page')).toBe(page);
+      expect(page).toHaveTextContent(pageOf('account-a', consumerRole(ID_A), ID_A));
+    });
   });
 
   it('keeps the inline form mounted when the user selects an account other than the one in the URL', async () => {
