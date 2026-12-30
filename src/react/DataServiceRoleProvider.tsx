@@ -193,6 +193,9 @@ const DataServiceRoleProvider = ({
   const [role, setRoleState] = useState<{ roleArn: string }>({
     roleArn: '',
   });
+  // Role requested through setRolePromise and not answered by STS yet.
+  const [pendingRoleArn, setPendingRoleArn] = useState('');
+  const lastRoleRequestRef = useRef(0);
   const { accounts } = useAccounts(noopBasedEventDispatcher);
   const params = useParams();
   const accountName = params?.accountName;
@@ -227,7 +230,9 @@ const DataServiceRoleProvider = ({
       enabled: !!role.roleArn,
       refetchOnWindowFocus: true,
       refetchOnMount: 'always',
-      keepPreviousData: true,
+      // Only the inline form has to stay mounted when its account changes. A page must
+      // never be rendered with the credentials of the previous account.
+      keepPreviousData: inlineLoader,
       staleTime: STS_REFRESH_INTERVAL_MS,
       refetchInterval: STS_REFRESH_INTERVAL_MS,
       refetchIntervalInBackground: true,
@@ -236,12 +241,22 @@ const DataServiceRoleProvider = ({
 
   const assumedRole = assumeRoleQuery.data;
 
+  // Undefined for an account that was just created: the list does not have it yet, and
+  // the role set by its creation has to be kept.
+  const urlAccount = accountName ? accounts.find((account) => account.Name === accountName) : undefined;
+  const urlAccountIdRef = useRef<string | undefined>(undefined);
+  urlAccountIdRef.current = inlineLoader ? undefined : urlAccount?.id;
+  // The inline form chooses its own account, whatever the URL says.
+  const isRoleOfAnotherAccount =
+    !inlineLoader && !!urlAccount && regexArn.exec(role.roleArn)?.groups?.account_id !== urlAccount.id;
+  const isUrlAccountRolePending =
+    !!urlAccount && regexArn.exec(pendingRoleArn)?.groups?.account_id === urlAccount.id;
+
   useEffect(() => {
     const storedRole = getRoleArnStored();
     if (accountName) {
-      const account = accounts.find((account) => account.Name === accountName);
-      if (account && !role.roleArn) {
-        setRoleState({ roleArn: account?.Roles[0].Arn });
+      if (urlAccount && !isUrlAccountRolePending && (!role.roleArn || isRoleOfAnotherAccount)) {
+        setRoleState({ roleArn: urlAccount.Roles[0].Arn });
       }
     } else if (!role.roleArn && storedRole && accounts.length) {
       const isStoredArnValide = accounts.find((account) => {
@@ -257,7 +272,7 @@ const DataServiceRoleProvider = ({
     } else if (!storedRole && !role.roleArn && accounts.length) {
       setRoleState({ roleArn: accounts[0].Roles[0].Arn });
     }
-  }, [accounts, accountName, role.roleArn]);
+  }, [accounts, accountName, urlAccount, isRoleOfAnotherAccount, isUrlAccountRolePending, role.roleArn]);
 
   const { getS3Config } = useS3ConfigFromAssumeRoleResult();
 
@@ -329,6 +344,9 @@ const DataServiceRoleProvider = ({
   }, [credentialProvider]);
 
   const setRole = (role: { roleArn: string }) => {
+    // Replaces a role still requested through setRolePromise.
+    lastRoleRequestRef.current++;
+    setPendingRoleArn('');
     setRoleArnStored(role.roleArn);
     setRoleState(role);
   };
@@ -337,21 +355,36 @@ const DataServiceRoleProvider = ({
     if (!newRole.roleArn) {
       return Promise.reject('Invalid role arn');
     }
-    const data = await queryClient.fetchQuery(['assumeRole', newRole.roleArn], async () =>
-      stsClient.assumeRoleWithWebIdentity({
-        idToken: notFalsyTypeGuard(await getToken()),
-        roleArn: newRole.roleArn,
-        RoleSessionName: roleSessionName,
-      }),
-    );
-    flushSync(() => {
-      setRoleArnStored(newRole.roleArn);
-      setRoleState(newRole);
-    });
+    const request = ++lastRoleRequestRef.current;
+    setPendingRoleArn(newRole.roleArn);
+    const data = await queryClient
+      .fetchQuery(['assumeRole', newRole.roleArn], async () =>
+        stsClient.assumeRoleWithWebIdentity({
+          idToken: notFalsyTypeGuard(await getToken()),
+          roleArn: newRole.roleArn,
+          RoleSessionName: roleSessionName,
+        }),
+      )
+      .catch((error) => {
+        if (request === lastRoleRequestRef.current) setPendingRoleArn('');
+        throw error;
+      });
+    // Ignore the answer when the user picked another role or left the account meanwhile.
+    if (request === lastRoleRequestRef.current) {
+      const urlAccountId = urlAccountIdRef.current;
+      const hasLeftAccount = !!urlAccountId && regexArn.exec(newRole.roleArn)?.groups?.account_id !== urlAccountId;
+      flushSync(() => {
+        if (!hasLeftAccount) {
+          setRoleArnStored(newRole.roleArn);
+          setRoleState(newRole);
+        }
+        setPendingRoleArn('');
+      });
+    }
     return getS3Config(data, newRole.roleArn);
   };
 
-  if (accountName && !role.roleArn) {
+  if ((accountName && !role.roleArn) || isRoleOfAnotherAccount) {
     return inlineLoader ? <div>loading...</div> : <Loader><div>Loading...</div></Loader>;
   }
 
