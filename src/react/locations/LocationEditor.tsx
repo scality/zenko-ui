@@ -33,6 +33,10 @@ const StyledForm = styled(Form)`
   height: calc(100vh - 48px);
 `;
 
+const FooterWarning = styled.div`
+  margin-right: 1rem;
+`;
+
 // Form constants
 export const ACCESS_KEY_PLACEHOLDER = 'AKI5HMPCLRB86WCKTN2C';
 export const SECRET_KEY_PLACEHOLDER = 'QFvIo6l76oe9xgCAw1N/zlPFtdTSZXMMUuANeXc6';
@@ -162,6 +166,8 @@ function LocationEditor() {
         ...{ locationType: 'location-scality-ring-s3-v1' },
       };
     }
+    createLocationMutation.reset();
+    updateLocationMutation.reset();
     setReferenceVersion({
       onRefTaken: () => {
         if (editingExisting) {
@@ -295,11 +301,11 @@ function LocationEditor() {
       }
       leftActions={
         loading && !displayErrorMessage ? (
-          <div style={{ marginRight: '1rem' }}>
+          <FooterWarning>
             <Banner variant="warning" icon={<Icon color="statusWarning" name="Exclamation-circle" />}>
               {delayMessage}
             </Banner>
-          </div>
+          </FooterWarning>
         ) : undefined
       }
       rightActions={
