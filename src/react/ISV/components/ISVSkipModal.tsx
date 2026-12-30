@@ -1,5 +1,4 @@
-import { Modal, Stack, Wrap } from '@scality/core-ui';
-import { Button } from '@scality/core-ui/dist/components/buttonv2/Buttonv2.component';
+import { Modal } from '@scality/core-ui';
 import type { JSX } from 'react';
 import styled from 'styled-components';
 
@@ -19,28 +18,17 @@ export const ISVSkipModal = ({ isOpen, close, title, exitAction, modalContent }:
   return (
     <Modal
       isOpen={isOpen}
-      footer={
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button
-              variant="outline"
-              onClick={() => {
-                close();
-              }}
-              label="Cancel"
-            />
-            <Button
-              variant="danger"
-              onClick={() => {
-                close();
-                exitAction();
-              }}
-              label="Exit configuration"
-            />
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: {
+          label: 'Exit configuration',
+          variant: 'danger',
+          onClick: () => {
+            close();
+            exitAction();
+          },
+        },
+        cancel: { onClick: close },
+      }}
       title={title}
     >
       <ModalContent>{modalContent}</ModalContent>

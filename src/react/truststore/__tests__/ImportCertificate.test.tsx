@@ -186,7 +186,7 @@ describe('ImportCertificate', () => {
     // Mock mutation to trigger success callback
     (mockUseAddCertificateMutation as jest.Mock).mockImplementation(() => ({
       ...mockMutationResult,
-      mutate: (args: any, options: any) => {
+      mutateAsync: async (args: any, options: any) => {
         setTimeout(() => options?.onSuccess?.(), 0);
       },
     }));
@@ -213,9 +213,13 @@ describe('ImportCertificate', () => {
     // Mock mutation to trigger error callback
     (mockUseAddCertificateMutation as jest.Mock).mockImplementation(() => ({
       ...mockMutationResult,
-      mutate: (args: any, options: any) => {
-        setTimeout(() => options?.onError?.(), 0);
-      },
+      mutateAsync: (args: any, options: any) =>
+        new Promise((_, reject) => {
+          setTimeout(() => {
+            options?.onError?.();
+            reject(new Error('import failed'));
+          }, 0);
+        }),
     }));
 
     renderWithCustomRoute(
@@ -244,7 +248,7 @@ describe('ImportCertificate', () => {
       capturedHookArgs = hookArgs;
       return {
         ...mockMutationResult,
-        mutate: (args: any, options: any) => {
+        mutateAsync: async (args: any, options: any) => {
           capturedArgs = args;
           setTimeout(() => options?.onSuccess?.(), 0);
         },
@@ -290,7 +294,7 @@ describe('ImportCertificate', () => {
       capturedHookArgs = hookArgs;
       return {
         ...mockMutationResult,
-        mutate: (args: any, options: any) => {
+        mutateAsync: async (args: any, options: any) => {
           setTimeout(() => options?.onSuccess?.(), 0);
         },
       };

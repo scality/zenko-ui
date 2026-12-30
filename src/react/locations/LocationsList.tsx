@@ -65,26 +65,30 @@ const ActionButtons = ({ rowValues }: { rowValues: Location }) => {
     waitForRunningConfigurationVersionToBeUpdated,
   } = useWaitForRunningConfigurationVersionToBeUpdated();
   const queryClient = useQueryClient();
-  const handleDeleteClick = (locationName: string) => {
-    setReferenceVersion({
-      onRefTaken: () => {
-        deleteMutation.mutate(locationName, {
-          onSuccess: () => {
-            const newLocationsEndpoints = {
-              ...locationsAndEndpoints,
-              locations: locationsAndEndpoints?.locations.filter((location) => location.name !== locationName),
-            };
+  const handleDeleteClick = (locationName: string) =>
+    new Promise<void>((resolve, reject) => {
+      setReferenceVersion({
+        onRefError: reject,
+        onRefTaken: () => {
+          deleteMutation
+            .mutateAsync(locationName, {
+              onSuccess: () => {
+                const newLocationsEndpoints = {
+                  ...locationsAndEndpoints,
+                  locations: locationsAndEndpoints?.locations.filter((location) => location.name !== locationName),
+                };
 
-            queryClient.setQueryData(
-              queries.listLocationsAndEndpoints(locationsEndpointsAdapter).queryKey,
-              newLocationsEndpoints,
-            );
-            waitForRunningConfigurationVersionToBeUpdated();
-          },
-        });
-      },
+                queryClient.setQueryData(
+                  queries.listLocationsAndEndpoints(locationsEndpointsAdapter).queryKey,
+                  newLocationsEndpoints,
+                );
+                waitForRunningConfigurationVersionToBeUpdated();
+              },
+            })
+            .then(() => resolve(), reject);
+        },
+      });
     });
-  };
 
   useEffect(() => {
     if (waiterStatus === 'success') {

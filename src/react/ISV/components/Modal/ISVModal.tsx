@@ -1,5 +1,5 @@
-import { Banner, Icon, Link, SearchInput, Stack, spacing, Text, Wrap } from '@scality/core-ui';
-import { Box, Button } from '@scality/core-ui/dist/next';
+import { Banner, Icon, Link, SearchInput, Stack, spacing, Text } from '@scality/core-ui';
+import { Box } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { type ChangeEvent, useState } from 'react';
 import { useLocation } from 'react-router';
@@ -212,21 +212,15 @@ const ISVModal = ({ isOpen, setIsOpen }) => {
         </Stack>
       }
       isOpen={isOpen}
-      footer={
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" label="Skip" onClick={() => setIsOpen(false)} style={{ width: '80px' }}></Button>
-            <Button
-              disabled={!selectedISV}
-              variant="primary"
-              label={continueLabel}
-              icon={<Icon name="Arrow-right"></Icon>}
-              onClick={() => handleContinueClick()}
-            ></Button>
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: {
+          label: continueLabel,
+          icon: 'Arrow-right',
+          disabled: !selectedISV,
+          onClick: () => handleContinueClick(),
+        },
+        cancel: { label: 'Skip', onClick: () => setIsOpen(false) },
+      }}
     >
       <ISVModalContent selectedISV={selectedISV} setSelectedISV={setSelectedISV}></ISVModalContent>
     </ISVWideModal>

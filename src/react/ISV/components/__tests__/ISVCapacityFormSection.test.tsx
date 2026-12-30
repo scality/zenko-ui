@@ -31,8 +31,8 @@ jest.mock('../../hooks/useCapacityUnit', () => ({
   useCapacityUnit: jest.fn(),
 }));
 
-jest.mock('../../../ui-elements/CoreUIForm', () => ({
-  ...jest.requireActual('../../../ui-elements/CoreUIForm'),
+jest.mock('@scality/core-ui', () => ({
+  ...jest.requireActual('@scality/core-ui'),
   FormGroup: ({ id, label, content, error, children, labelHelpTooltip }) => (
     <div data-testid={`form-group-${id}`}>
       <label>{label}</label>
@@ -72,7 +72,7 @@ describe('CapacityFormSection', () => {
     expect(capacityInput).toBeInTheDocument();
     expect(capacityInput).toHaveValue(100);
 
-    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Capacity unit' })).toBeInTheDocument();
   });
 
   it('renders capacity unit options correctly', () => {
@@ -90,7 +90,7 @@ describe('CapacityFormSection', () => {
 
     expect(screen.getByText('GiB')).toBeInTheDocument();
 
-    expect(screen.getByRole('listbox')).toBeInTheDocument();
+    expect(screen.getByRole('combobox', { name: 'Capacity unit' })).toBeInTheDocument();
   });
 });
 

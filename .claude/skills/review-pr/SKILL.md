@@ -44,6 +44,7 @@ gh pr diff <number> --repo <owner/repo>
 | React Query | Correct query key structure, proper cache invalidation, error/loading state handling |
 | React Router v7 | Correct route definitions, proper use of loaders/actions, navigation patterns |
 | React Hook Form + Joi | Schema validation consistency, proper form state management, correct resolver usage |
+| core-ui Modal / Form | Modal buttons go through `actions`, never `footer`; action labels are constant text (no interpolated names, counts or input: those go in the body); the confirm action's `onClick` and core-ui Form `onSubmit` return the server call's promise (`mutateAsync`, returned from the `handleSubmit` callback), with no catch that swallows the error; any other caller of the same handler (cancel/extra, inline button, raw `<form onSubmit>`) catches the rejection; `isLoading` on the action instead of "...ing" labels |
 | Scality internal deps | `@scality/core-ui`, `@scality/module-federation`, `@scality/data-browser-library`, `zenkoclient` — check for breaking API usage, proper version pinning |
 | Module Federation | Correct shared/exposed module configuration, version compatibility |
 | Security | XSS via dangerouslySetInnerHTML, user input sanitization, credential exposure, OWASP-relevant issues |

@@ -169,4 +169,34 @@ describe('AccountInfo', () => {
       expect(screen.queryByRole('dialog', { name: /Error/i })).not.toBeInTheDocument();
     });
   });
+
+  it.each([
+    ['a server error', (_req, res, ctx) => res(ctx.status(500))],
+    ['a network failure', (_req, res) => res.networkError('Failed to connect')],
+  ])('should show the error modal and stay on the page when deletion fails with %s', async (_, handler) => {
+    //S
+    server.use(rest.delete(`${TEST_API_BASE_URL}/api/v1/config/${INSTANCE_ID}/user`, handler));
+    renderWithCustomRoute(
+      <Routes>
+        <Route path="/" element={<AccountInfo account={account1} />}></Route>
+        <Route path="/accounts" element={<div>Account Page</div>}></Route>
+      </Routes>,
+      '/',
+    );
+    //E
+    await userEvent.click(screen.getByRole('button', { name: /Delete Account/i }));
+    await userEvent.click(
+      within(screen.getByRole('dialog', { name: /Confirmation/i })).getByRole('button', { name: /delete/i }),
+    );
+    //V
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole('dialog', { name: /Error/i })).getByText(
+          'Deletion of the account failed, please retry.',
+        ),
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByText('Account Page')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Delete Account/i })).toBeInTheDocument();
+  });
 });

@@ -147,7 +147,14 @@ const config: Configuration = {
           }
         : undefined,
       shared: {
-        ...Object.fromEntries(Object.entries(deps).map(([key, version]) => [key, {}])),
+        // core-ui stays out: this app also imports its subpaths (`dist/next`, single components),
+        // which are never shared, so sharing the root entry would pair them with another
+        // remote's copy of the library and split its React contexts (forms, toasts).
+        ...Object.fromEntries(
+          Object.keys(deps)
+            .filter((key) => key !== '@scality/core-ui')
+            .map((key) => [key, {}]),
+        ),
         '@scality/module-federation': {
           singleton: true,
         },

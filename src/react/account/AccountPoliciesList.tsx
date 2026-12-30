@@ -207,7 +207,7 @@ const DeletePolicyAction = ({
         show={showModal}
         cancel={() => setShowModal(false)}
         approve={() => {
-          deletePolicyMutation.mutate(arn);
+          return deletePolicyMutation.mutateAsync(arn);
         }}
         titleText={`Permanently remove the following policy ${policyName} ?`}
       />

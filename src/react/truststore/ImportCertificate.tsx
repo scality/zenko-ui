@@ -1,5 +1,5 @@
 import { isValidTrustedCACertificate } from '@scality/certchain';
-import { Dropzone, Stack, Text, TextArea, useToast } from '@scality/core-ui';
+import { Dropzone, Form, Stack, Text, TextArea, useToast } from '@scality/core-ui';
 import { Button } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { useMemo } from 'react';
@@ -7,7 +7,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 import { useQuery } from 'react-query';
 import { useAddCertificateToZenkoConfigurationMutation } from '../../js/mutations';
 import { getZenkoCRQuery } from '../queries';
-import { Form } from '../ui-elements/CoreUIForm';
 
 const CertificatePlaceholder = `Example: 
 -----BEGIN CERTIFICATE-----
@@ -49,7 +48,7 @@ const ImportCertificate = () => {
   });
 
   const onSubmit = (data: { certificate: string }) => {
-    addCertificateToZenkoConfigurationMutation.mutate(
+    return addCertificateToZenkoConfigurationMutation.mutateAsync(
       {
         certificate: data.certificate,
       },
@@ -128,7 +127,8 @@ const ImportCertificate = () => {
             <Dropzone
               variant="inline"
               labels={{
-                label: 'Drag and drop file here or',
+                label: 'Drag and drop file here',
+                or: 'or',
                 buttonLabel: 'Browse',
               }}
               multiple={false}

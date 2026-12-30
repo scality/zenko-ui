@@ -9,6 +9,7 @@ import ReauthDialog from '../ReauthDialog';
 jest.mock('../../account/AccountRoleSelectButtonAndModal', () => ({
   __esModule: true,
   default: () => <button>Switch Account</button>,
+  AccountRoleSelectModal: () => null,
 }));
 
 const TestWrapper = ({ children, initialRoute = '/' }: { children: React.ReactNode; initialRoute?: string }) => (

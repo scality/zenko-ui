@@ -61,11 +61,11 @@ const selectors = {
   existingAccountRadio: () => screen.getByRole('radio', { name: /Use an existing Account/i }),
   skipButton: () => screen.getByText(/Skip Use case configuration/i),
   continueButton: () => screen.getByRole('button', { name: /Continue/i }),
-  useExistingAccountSelect: () => screen.getByRole('listbox', { name: /Select existing account/i }),
+  useExistingAccountSelect: () => screen.getByRole('combobox', { name: /Account Name/i }),
   existingUserRadio: () => screen.getByRole('radio', { name: /Use an existing IAM User/i }),
   createUserRadio: () => screen.getByRole('radio', { name: /Create a new IAM User/i }),
   createUserInput: () => screen.getByRole('textbox', { name: /IAM User Name */i }),
-  selectExistingUser: () => screen.getByRole('listbox', { name: 'Select existing user' }),
+  selectExistingUser: () => screen.getByRole('combobox', { name: /IAM User Name/i }),
   generateKey: () => screen.getByRole('checkbox', { name: /Generate a new set of AK\/SK/ }),
 };
 describe('ISVConfiguration', () => {
@@ -324,7 +324,7 @@ describe('ISVConfiguration', () => {
         });
 
         // Open the dropdown
-        const applicationInput = screen.getByRole('textbox', {
+        const applicationInput = screen.getByRole('combobox', {
           name: 'Veeam application',
         });
         await userEvent.click(applicationInput);
@@ -337,7 +337,7 @@ describe('ISVConfiguration', () => {
         renderComponent(VeeamVBOPlatform);
 
         // Open the dropdown
-        const applicationInput = screen.getByRole('textbox', {
+        const applicationInput = screen.getByRole('combobox', {
           name: 'Veeam application',
         });
         await userEvent.click(applicationInput);
@@ -356,7 +356,7 @@ describe('ISVConfiguration', () => {
         renderComponent(VeeamVBOPlatform);
 
         // Open application dropdown
-        const applicationInput = screen.getByRole('textbox', {
+        const applicationInput = screen.getByRole('combobox', {
           name: 'Veeam application',
         });
         await userEvent.click(applicationInput);
@@ -384,7 +384,7 @@ describe('ISVConfiguration', () => {
       await userEvent.type(screen.getByRole('spinbutton', { name: 'Number of buckets *' }), '1');
 
       // Fill in Veeam application for VBO
-      const applicationInput = screen.getByRole('textbox', {
+      const applicationInput = screen.getByRole('combobox', {
         name: 'Veeam application',
       });
       await userEvent.click(applicationInput);
@@ -1006,7 +1006,7 @@ describe('ISVConfiguration', () => {
 
       // Select existing IAM user
       await userEvent.click(selectors.existingUserRadio());
-      await userEvent.click(screen.queryByRole('listbox', { name: /Select existing user/ }));
+      await userEvent.click(selectors.selectExistingUser());
       await userEvent.click(screen.getByRole('option', { name: 'test-user' }));
 
       expect(selectors.generateKey()).not.toBeChecked();
@@ -1109,7 +1109,7 @@ describe('ISVConfiguration', () => {
       );
 
       // Select a Veeam application (required for VBO)
-      const applicationInput = screen.getByRole('textbox', { name: 'Veeam application' });
+      const applicationInput = screen.getByRole('combobox', { name: 'Veeam application' });
       await userEvent.click(applicationInput);
       await userEvent.click(screen.getByRole('option', { name: VEEAM_OFFICE_365 }));
 

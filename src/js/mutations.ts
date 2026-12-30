@@ -26,7 +26,13 @@ export const useWaitForRunningConfigurationVersionToBeUpdated = () => {
   });
   const versionRef = useRef(0);
   const [status, setStatus] = useState<'idle' | 'refTaken' | 'waiting' | 'success' | 'error'>('idle');
-  const setReferenceVersion = ({ onRefTaken }: { onRefTaken?: () => void }) => {
+  const setReferenceVersion = ({
+    onRefTaken,
+    onRefError,
+  }: {
+    onRefTaken?: () => void;
+    onRefError?: (error: unknown) => void;
+  }) => {
     setStatus('waiting');
     runningConfigurationVersionMutation.mutate(instanceId, {
       onSuccess: (version) => {
@@ -36,8 +42,9 @@ export const useWaitForRunningConfigurationVersionToBeUpdated = () => {
           onRefTaken();
         }
       },
-      onError: () => {
+      onError: (error) => {
         setStatus('error');
+        onRefError?.(error);
       },
     });
   };

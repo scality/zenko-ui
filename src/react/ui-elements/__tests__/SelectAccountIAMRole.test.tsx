@@ -332,8 +332,8 @@ const LocalWrapper = ({ children }) => {
 
 describe('SelectAccountIAMRole', () => {
   const seletors = {
-    accountSelect: () => screen.getByLabelText(/select account/i),
-    roleSelect: () => screen.getByLabelText(/select role/i),
+    accountSelect: () => screen.getByRole('combobox', { name: /^account/i }),
+    roleSelect: () => screen.getByRole('combobox', { name: /^role/i }),
     selectOption: (name: string | RegExp) =>
       screen.getByRole('option', {
         name: new RegExp(name, 'i'),
@@ -359,7 +359,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await act(async () => {
@@ -463,7 +463,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
 
     await act(async () => {
@@ -912,7 +912,7 @@ describe('SelectAccountIAMRole', () => {
     );
 
     await waitFor(() => {
-      expect(seletors.accountSelect()).toBeInTheDocument();
+      expect(seletors.accountSelect()).toBeEnabled();
     });
     await act(async () => {
       await userEvent.click(seletors.accountSelect());

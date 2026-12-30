@@ -86,7 +86,7 @@ const UpdateAccountPolicy = () => {
 
   const onSubmit = (data: FormValues) => {
     const policyDocument = data.policyDocument;
-    updatePolicyMutation.mutate({ policyDocument });
+    return updatePolicyMutation.mutateAsync({ policyDocument });
   };
 
   const handleCancel = (e: MouseEvent<HTMLButtonElement>) => {

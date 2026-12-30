@@ -110,7 +110,7 @@ const Truststore = () => {
     },
   };
 
-  const { mutate: deleteCertificateMutation, isLoading: isLoadingDeleteCertificate } =
+  const { mutateAsync: deleteCertificateMutation, isLoading: isLoadingDeleteCertificate } =
     useDeleteCertificateFromZenkoConfigurationMutation(deleteCertificateMutationOptions);
 
   const isTLSVerificationActive = useMemo(() => {
@@ -148,7 +148,7 @@ const Truststore = () => {
 
   const handleDeleteApprove = () => {
     if (certificateToDelete) {
-      deleteCertificateMutation({
+      return deleteCertificateMutation({
         certificateIndex: certificateToDelete.index,
       });
     }

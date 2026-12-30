@@ -179,7 +179,7 @@ const DeleteUserAction = ({ userName, accountName }: { userName: string; account
         show={showModal}
         cancel={() => setShowModal(false)}
         approve={() => {
-          deleteUserMutation.mutate(userName);
+          return deleteUserMutation.mutateAsync(userName);
         }}
         titleText={`Permanently remove the following user ${userName} ?`}
       />

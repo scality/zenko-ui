@@ -1,10 +1,9 @@
-import { RadioGroup, Text } from '@scality/core-ui';
+import { FormGroup, FormSection, RadioGroup, Text } from '@scality/core-ui';
 import { Input, Select } from '@scality/core-ui/dist/next';
 import { useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useListAccounts } from '../../../../next-architecture/domain/business/accounts';
 import { useAccessibleAccountsAdapter } from '../../../../next-architecture/ui/AccessibleAccountsAdapterProvider';
-import { FormGroup, FormSection } from '../../../../ui-elements/CoreUIForm';
 import type { ConfigureFormValues } from './schema';
 
 const RADIO_OPTIONS = [

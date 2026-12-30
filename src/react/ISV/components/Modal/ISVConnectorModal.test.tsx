@@ -19,12 +19,28 @@ jest.mock('@scality/core-ui', () => {
     Modal: ({
       isOpen,
       children,
-      footer,
+      actions,
     }: {
       isOpen: boolean;
       children: React.ReactNode;
-      footer?: React.ReactNode;
-    }) => (isOpen ? <div role="dialog">{children}{footer}</div> : null),
+      actions: {
+        confirm: { label: string; onClick: () => unknown; disabled?: boolean };
+        cancel?: { label?: string; onClick: () => unknown };
+      };
+    }) =>
+      isOpen ? (
+        <div role="dialog">
+          {children}
+          {actions.cancel && (
+            <button type="button" onClick={actions.cancel.onClick}>
+              {actions.cancel.label ?? 'Cancel'}
+            </button>
+          )}
+          <button type="button" disabled={actions.confirm.disabled} onClick={actions.confirm.onClick}>
+            {actions.confirm.label}
+          </button>
+        </div>
+      ) : null,
   };
 });
 

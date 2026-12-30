@@ -70,7 +70,7 @@ export const CertificateSection = ({ name, isEdit }: Props) => {
       <Stack direction="vertical" style={{ gap: '0px' }}>
         <Dropzone
           variant="inline"
-          labels={{ label: 'Drag and drop file here OR', buttonLabel: 'Browse' }}
+          labels={{ label: 'Drag and drop file here', buttonLabel: 'Browse' }}
           multiple={false}
           onChange={readFile}
         />

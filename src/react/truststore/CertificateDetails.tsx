@@ -135,11 +135,7 @@ const CertificateDetails = ({
   return (
     <Modal
       close={handleClose}
-      footer={
-        <Box display="flex" justifyContent="flex-end">
-          <Button label="Close" onClick={handleClose} variant="primary" style={{ minWidth: '80px' }} />
-        </Box>
-      }
+      actions={{ confirm: { label: 'Close', onClick: handleClose } }}
       isOpen={isModalOpen}
       title="Certificate Details"
     >

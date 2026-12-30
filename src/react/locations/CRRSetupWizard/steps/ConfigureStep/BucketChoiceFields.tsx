@@ -1,8 +1,7 @@
-import { Loader, RadioGroup } from '@scality/core-ui';
+import { FormGroup, Loader, RadioGroup } from '@scality/core-ui';
 import { Input, Select } from '@scality/core-ui/dist/next';
 import { useEffect, useMemo } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
-import { FormGroup } from '../../../../ui-elements/CoreUIForm';
 import { isBucketEligible } from './bucketEligibility';
 import type { ConfigureFormValues } from './schema';
 

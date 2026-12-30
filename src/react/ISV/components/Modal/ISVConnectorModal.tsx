@@ -1,5 +1,4 @@
-import { Icon, Stack, Text, Wrap } from '@scality/core-ui';
-import { Button } from '@scality/core-ui/dist/next';
+import { Stack, Text } from '@scality/core-ui';
 import { ShellHooksProvider } from '@scality/module-federation';
 import { useState } from 'react';
 import type { ShellAlerts, ShellHooks } from 'shell/compiled-types/src/hooks/useShellHooks';
@@ -36,21 +35,15 @@ const ISVConnectorModalInternal = ({
         </Stack>
       }
       isOpen={isOpen}
-      footer={
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" label="Skip" onClick={() => setIsOpen(false)} style={{ width: '80px' }} />
-            <Button
-              disabled={!selectedISV}
-              variant="primary"
-              label={selectedISV ? (selectedISV.assistant ? 'Continue to assistant' : 'Continue to account') : 'Continue'}
-              icon={<Icon name="Arrow-right" />}
-              onClick={handleContinueClick}
-            />
-          </Stack>
-        </Wrap>
-      }
+      actions={{
+        confirm: {
+          label: selectedISV ? (selectedISV.assistant ? 'Continue to assistant' : 'Continue to account') : 'Continue',
+          icon: 'Arrow-right',
+          disabled: !selectedISV,
+          onClick: handleContinueClick,
+        },
+        cancel: { label: 'Skip', onClick: () => setIsOpen(false) },
+      }}
     >
       <ISVModalContent selectedISV={selectedISV} setSelectedISV={setSelectedISV} />
     </ISVWideModal>

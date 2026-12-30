@@ -1,11 +1,10 @@
-import { Icon, InfoMessage, Stack, useToast } from '@scality/core-ui';
+import { Form, Icon, InfoMessage, Stack, useToast } from '@scality/core-ui';
 import { useStepper } from '@scality/core-ui/dist/components/steppers/Stepper.component';
 import { Button } from '@scality/core-ui/dist/next';
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
 import { useMemo, useRef, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router';
-import { Form } from '../../../../ui-elements/CoreUIForm';
 import { ServiceError } from '../../api/crrConfiguratorClient';
 import { problemMessage } from '../../api/problemCopy';
 import type { ProblemCode } from '../../api/types';

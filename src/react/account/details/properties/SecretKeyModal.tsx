@@ -1,5 +1,5 @@
-import { Banner, Icon, Stack, spacing, Wrap } from '@scality/core-ui';
-import { Box, Button, CopyButton } from '@scality/core-ui/dist/next';
+import { Banner, Icon, type ModalActions, spacing } from '@scality/core-ui';
+import { Box, CopyButton } from '@scality/core-ui/dist/next';
 import { useShellHooks } from '@scality/module-federation';
 import { useMutation, useQueryClient } from 'react-query';
 import styled from 'styled-components';
@@ -55,40 +55,18 @@ function SecretKeyModal({ account, isOpen, accountKey, onClose, onKeyCreated }: 
     },
   });
 
-  const handleAccessKeyCreate = () => {
-    createAccessKeyMutation.mutate();
-  };
+  const handleAccessKeyCreate = () => createAccessKeyMutation.mutateAsync();
 
-  const modalFooter = (key: AccountKey | null) => {
-    const isFirstModal = key === null;
-
-    if (isFirstModal) {
-      return (
-        <Wrap>
-          <p></p>
-          <Stack>
-            <Button variant="outline" onClick={onClose} label="Cancel" />
-            <Button
-              icon={<Icon name="Arrow-right" />}
-              variant="primary"
-              onClick={handleAccessKeyCreate}
-              label="Continue"
-            />
-          </Stack>
-        </Wrap>
-      );
-    }
-
-    return (
-      <Wrap>
-        <p></p>
-        <Button onClick={onClose} variant="primary" label="Close" />
-      </Wrap>
-    );
-  };
+  const actions: ModalActions =
+    accountKey === null
+      ? {
+          confirm: { label: 'Continue', icon: 'Arrow-right', onClick: handleAccessKeyCreate },
+          cancel: { onClick: onClose },
+        }
+      : { confirm: { label: 'Close', onClick: onClose } };
 
   return (
-    <Modal close={onClose} footer={modalFooter(accountKey)} isOpen={isOpen} title="Create Root user Access keys">
+    <Modal close={onClose} actions={actions} isOpen={isOpen} title="Create Root user Access keys">
       {modalBody(accountKey)}
     </Modal>
   );

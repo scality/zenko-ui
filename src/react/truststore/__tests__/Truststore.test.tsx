@@ -72,7 +72,6 @@ describe('Truststore', () => {
     deleteButton: () => screen.getByRole('button', { name: /Delete Certificate/i }),
     deleteConfirmationModal: () => screen.getByText(/Delete.*from the truststore\?/i),
     deleteConfirmationDeleteButton: () => screen.getByRole('button', { name: 'Delete' }),
-    deletingButton: () => screen.getByRole('button', { name: 'Deleting...' }),
     deleteCancelButton: () => screen.getByRole('button', { name: /Cancel/i }),
     deleteConfirmationQuery: () => screen.queryByText(/Remove.*from the truststore\?/i),
   };
@@ -488,7 +487,7 @@ describe('Truststore', () => {
       let capturedMutateArgs: any;
       (mockUseDeleteMutation as jest.Mock).mockImplementation((options: any) => ({
         ...mockDeleteMutationResult,
-        mutate: (args: any) => {
+        mutateAsync: async (args: any) => {
           capturedMutateArgs = args;
           setTimeout(() => options?.onSuccess?.(), 0);
         },
@@ -538,9 +537,13 @@ describe('Truststore', () => {
       // Mock the mutation to trigger error callback
       (mockUseDeleteMutation as jest.Mock).mockImplementation((options: any) => ({
         ...mockDeleteMutationResult,
-        mutate: () => {
-          setTimeout(() => options?.onError?.(), 0);
-        },
+        mutateAsync: () =>
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              options?.onError?.();
+              reject(new Error('delete failed'));
+            }, 0);
+          }),
       }));
 
       //E

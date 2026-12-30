@@ -174,6 +174,7 @@ jest.mock('@module-federation/enhanced/runtime', () => {}, { virtual: true });
 jest.mock('./src/react/account/AccountRoleSelectButtonAndModal', () => ({
   __esModule: true,
   default: () => <button>Switch Account</button>,
+  AccountRoleSelectModal: () => null,
 }));
 jest.mock('@scality/module-federation', () => {
   const router = jest.requireActual('react-router');

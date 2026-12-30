@@ -55,7 +55,7 @@ describe('StorageClassSelector', () => {
   it('should not offer CRR nor storage service locations for lifecycle transitions', async () => {
     renderSelector('lifecycle');
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
 
     expect(screen.getByRole('option', { name: 'artesca-s3-location (ARTESCA)' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: /crr-location/ })).not.toBeInTheDocument();
@@ -65,7 +65,7 @@ describe('StorageClassSelector', () => {
   it('should offer CRR locations as replication destinations', async () => {
     renderSelector('replication');
 
-    await userEvent.click(screen.getByRole('textbox'));
+    await userEvent.click(screen.getByRole('combobox'));
 
     expect(screen.getByRole('option', { name: 'crr-location (CRR)' })).toBeInTheDocument();
     expect(screen.getByRole('option', { name: 'artesca-s3-location (ARTESCA)' })).toBeInTheDocument();
