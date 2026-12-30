@@ -185,6 +185,39 @@ describe('LocationEditor', () => {
       releasePost();
     });
 
+    it('should not report the location as saved when saving again after the apply check failed', async () => {
+      useInstanceStatusVersion();
+      setupLocations(0);
+      const statusUrl = `${TEST_API_BASE_URL}/api/v1/instance/${INSTANCE_ID}/status`;
+      server.use(
+        rest.post(locationUrl, (_, res, ctx) => {
+          server.use(rest.get(statusUrl, (_, res, ctx) => res(ctx.status(500))));
+          return res(ctx.status(201), ctx.json(savedLocation));
+        }),
+      );
+
+      testRender(<LocationEditor />);
+      await fillAndCreate();
+      expect(await screen.findByText('Could not save: Error while saving location')).toBeInTheDocument();
+
+      let releaseStatus: () => void = () => {};
+      const statusGate = new Promise<void>((resolve) => {
+        releaseStatus = resolve;
+      });
+      server.use(
+        rest.get(statusUrl, async (_, res, ctx) => {
+          await statusGate;
+          return res(ctx.json({ state: { runningConfigurationVersion }, metrics: {} }));
+        }),
+      );
+      await userEvent.click(screen.getByRole('button', { name: 'Create' }));
+
+      expect(await screen.findByText(/creating the location takes time/)).toBeInTheDocument();
+      expect(screen.queryByText(/Location saved\. Expect some delay/)).toBeNull();
+      expect(screen.getByRole('button', { name: /saving/i })).toBeDisabled();
+      releaseStatus();
+    });
+
     it('should show the applying message after the location is created and hide it once the version is bumped', async () => {
       useInstanceStatusVersion();
       setupLocations(0);
