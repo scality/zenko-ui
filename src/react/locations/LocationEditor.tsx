@@ -1,4 +1,4 @@
-import { Banner, Icon, Loader as LoaderCoreUI, Stack } from '@scality/core-ui';
+import { Banner, Icon, Loader as LoaderCoreUI, spacing, Stack } from '@scality/core-ui';
 import { Button, Input, Select } from '@scality/core-ui/dist/next';
 import { type ChangeEvent, type ReactNode, useMemo, useState } from 'react';
 import { useMutation } from 'react-query';
@@ -296,7 +296,7 @@ function LocationEditor() {
       }
       leftActions={
         loading && !displayErrorMessage ? (
-          <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ marginRight: spacing.r16 }}>
             <Banner variant="warning" icon={<Icon color="statusWarning" name="Exclamation-circle" />}>
               {delayMessage}
             </Banner>
