@@ -33,6 +33,10 @@ const StyledForm = styled(Form)`
   height: calc(100vh - 48px);
 `;
 
+const FooterWarning = styled.div`
+  margin-right: 1rem;
+`;
+
 // Form constants
 export const ACCESS_KEY_PLACEHOLDER = 'AKI5HMPCLRB86WCKTN2C';
 export const SECRET_KEY_PLACEHOLDER = 'QFvIo6l76oe9xgCAw1N/zlPFtdTSZXMMUuANeXc6';
@@ -83,6 +87,19 @@ const makeLabel = (locationType: LocationTypeKey) => {
   const details = storageOptions[locationType];
   return details.name;
 };
+
+function getDelayMessage(isApplying: boolean, editingExisting: boolean): string {
+  if (isApplying && editingExisting) {
+    return 'Changes saved. Expect some delay (up to a few minutes)—the changes are being applied to the platform. Keep this page open.';
+  }
+  if (isApplying) {
+    return 'Location saved. Expect some delay (up to a few minutes)—the location is being applied to the platform. Keep this page open.';
+  }
+  if (editingExisting) {
+    return 'Expect some delay (up to a few minutes)—saving the changes takes time. Keep this page open.';
+  }
+  return 'Expect some delay (up to a few minutes)—creating the location takes time. Keep this page open.';
+}
 
 function LocationEditor() {
   const navigate = useNavigate();
@@ -149,6 +166,8 @@ function LocationEditor() {
         ...{ locationType: 'location-scality-ring-s3-v1' },
       };
     }
+    createLocationMutation.reset();
+    updateLocationMutation.reset();
     setReferenceVersion({
       onRefTaken: () => {
         if (editingExisting) {
@@ -181,6 +200,8 @@ function LocationEditor() {
   }, [waiterStatus]);
 
   const loading = createLocationMutation.isLoading || updateLocationMutation.isLoading || waiterStatus === 'waiting';
+  const isApplying =
+    waiterStatus === 'waiting' && (createLocationMutation.isSuccess || updateLocationMutation.isSuccess);
 
   const cancel = (e: React.MouseEvent<HTMLButtonElement>) => {
     if (e) {
@@ -254,6 +275,8 @@ function LocationEditor() {
     displayErrorMessage = `Could not save: ${errorMessage}`;
   }
 
+  const delayMessage = getDelayMessage(isApplying, editingExisting);
+
   const locationTypeKey = getLocationTypeKey(location);
 
   if (status === 'loading' || status === 'idle') {
@@ -276,6 +299,15 @@ function LocationEditor() {
           </Banner>
         )
       }
+      leftActions={
+        loading && !displayErrorMessage ? (
+          <FooterWarning>
+            <Banner variant="warning" icon={<Icon color="statusWarning" name="Exclamation-circle" />}>
+              {delayMessage}
+            </Banner>
+          </FooterWarning>
+        ) : undefined
+      }
       rightActions={
         <Stack gap="r16">
           <Button type="button" variant="outline" disabled={loading} onClick={cancel} label="Cancel" />
@@ -286,7 +318,7 @@ function LocationEditor() {
             icon={loading ? <LoaderCoreUI size="small" /> : locationEditing && <Icon name="Save" />}
             disabled={disable || loading || !isLocationExists(location.locationType)}
             onClick={save}
-            label={loading ? 'Saving...' : locationEditing ? 'Save Changes' : 'Create'}
+            label={isApplying ? 'Applying...' : loading ? 'Saving...' : locationEditing ? 'Save Changes' : 'Create'}
           />
         </Stack>
       }
