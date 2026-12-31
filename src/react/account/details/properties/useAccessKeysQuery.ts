@@ -11,16 +11,14 @@ export const useAccessKeysQuery = () => {
   const iamClient = useIAMClient();
   const { roleArn } = useDataServiceRole();
 
-  return useQuery<AccessKeyMetadata[], Error>(
-    [ACCESS_KEYS_QUERY_KEY, roleArn],
-    async () => {
+  return useQuery<AccessKeyMetadata[], Error>({
+    queryKey: [ACCESS_KEYS_QUERY_KEY, roleArn],
+    queryFn: async () => {
       const resp = await iamClient.listOwnAccessKeys();
       return resp.AccessKeyMetadata || [];
     },
-    {
-      enabled: !!roleArn && !!iamClient.client,
-    },
-  );
+    enabled: !!roleArn && !!iamClient.client,
+  });
 };
 
 export const useDeleteAccessKeyMutation = () => {
@@ -34,7 +32,7 @@ export const useDeleteAccessKeyMutation = () => {
       return iamClient.deleteAccessKey(accessKeyId);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries([ACCESS_KEYS_QUERY_KEY, roleArn]);
+      queryClient.invalidateQueries({ queryKey: [ACCESS_KEYS_QUERY_KEY, roleArn] });
     },
   });
 };

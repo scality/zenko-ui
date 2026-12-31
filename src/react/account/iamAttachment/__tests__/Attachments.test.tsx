@@ -4,7 +4,7 @@ import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import accountSeeds from '../../../../../public/assets/account-seeds.json';
 import { ACCOUNT_ID } from '../../../../js/mock/managementClientMSWHandlers';
-import { TEST_API_BASE_URL, mockOffsetSize, renderWithRouterMatch } from '../../../utils/testUtil';
+import { TEST_API_BASE_URL, mockOffsetSize, queryClient, renderWithRouterMatch } from '../../../utils/testUtil';
 import Attachments from '../Attachments';
 import * as DSRProvider from '../../../DataServiceRoleProvider';
 import { debug } from 'jest-preview';
@@ -290,6 +290,8 @@ describe('Policy Attachments', () => {
 
   it('should render confirmation modal and success status once confirm', async () => {
     // S
+    const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
+    const refetchQueries = jest.spyOn(queryClient, 'refetchQueries');
     setupPolicyRender();
 
     await waitFor(() => expect(screen.getByPlaceholderText('Search by entity name')).not.toBeDisabled());
@@ -322,6 +324,13 @@ describe('Policy Attachments', () => {
       expect(screen.getByText('Success')).toBeInTheDocument();
     });
     expect(screen.getByRole('button', { name: /exit/i })).not.toBeDisabled();
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['listEntitiesForPolicy', defaultPolicyArn] });
+    expect(refetchQueries).toHaveBeenCalledWith({ queryKey: ['listPolicies', defaultCurrentAccount.Name] });
+    expect(refetchQueries).toHaveBeenCalledWith({
+      queryKey: ['listAttachedUserPolicies', tobeAttachedUserName, defaultCurrentAccount.Name],
+    });
+    invalidateQueries.mockRestore();
+    refetchQueries.mockRestore();
   });
 
   it.skip('should render Retry button if attachment failed', async () => {

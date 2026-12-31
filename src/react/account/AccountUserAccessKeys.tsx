@@ -56,8 +56,8 @@ const ToggleAccessKeyStatus = (rowValue) => {
   const { IAMUserName } = useParams<{
     IAMUserName: string;
   }>();
-  const updateAccessKeyMutation = useMutation(
-    (accessKey) => {
+  const updateAccessKeyMutation = useMutation({
+    mutationFn: (accessKey) => {
       return IAMClient.updateAccessKey(
         //@ts-expect-error fix this when you are working on it
         accessKey,
@@ -65,10 +65,9 @@ const ToggleAccessKeyStatus = (rowValue) => {
         IAMUserName,
       );
     },
-    {
-      onSuccess: () => queryClient.invalidateQueries(getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey),
-    },
-  );
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey }),
+  });
   return (
     <div>
       <Toggle
@@ -100,13 +99,12 @@ const DeleteAccessKeyAction = (rowValue) => {
     IAMUserName: string;
   }>();
   const [showModal, setShowModal] = useState(false);
-  const deleteAccessKeyMutation = useMutation(
+  const deleteAccessKeyMutation = useMutation({
     //@ts-expect-error fix this when you are working on it
-    (accessKey) => IAMClient.deleteAccessKey(accessKey, IAMUserName),
-    {
-      onSuccess: () => queryClient.invalidateQueries(getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey),
-    },
-  );
+    mutationFn: (accessKey) => IAMClient.deleteAccessKey(accessKey, IAMUserName),
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey }),
+  });
   return (
     <>
       <DeleteConfirmation

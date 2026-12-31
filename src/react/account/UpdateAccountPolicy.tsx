@@ -9,6 +9,7 @@ import { useIAMClient } from '../IAMProvider';
 import { getListPoliciesQuery, getListPolicyVersionsQuery, getPolicyQuery } from '../queries';
 import Loader from '../ui-elements/Loader';
 import { regexArn } from '../utils/hooks';
+import { isAwaitingData } from '../utils/queryStatus';
 import { CommonPolicyLayout } from './AccountEditCommonLayout';
 
 type FormValues = {
@@ -98,10 +99,7 @@ const UpdateAccountPolicy = () => {
     navigate(`/accounts/${account?.Name}/policies`);
   };
 
-  if (
-    (!policyResult && (status === 'idle' || status === 'loading')) ||
-    (!policyVersions && (listPolicyVersionsStatus === 'idle' || listPolicyVersionsStatus === 'loading'))
-  ) {
+  if ((!policyResult && isAwaitingData(status)) || (!policyVersions && isAwaitingData(listPolicyVersionsStatus))) {
     return (
       <Loader>
         <div>Loading...</div>

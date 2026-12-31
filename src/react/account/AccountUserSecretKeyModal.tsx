@@ -31,8 +31,8 @@ function AccountUserSecretKeyModal({ IAMUserName }: Props) {
   const { account } = useCurrentAccount();
 
   const accountName = account?.Name;
-  const createAccessKeyMutation = useMutation(
-    (userName) => {
+  const createAccessKeyMutation = useMutation({
+    mutationFn: (userName) => {
       //@ts-expect-error fix this when you are working on it
       return IAMClient.createAccessKey(userName).then((res) => {
         const newKey = {
@@ -43,10 +43,9 @@ function AccountUserSecretKeyModal({ IAMUserName }: Props) {
         setNewKey(newKey);
       });
     },
-    {
-      onSuccess: () => queryClient.invalidateQueries(getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey),
-    },
-  );
+    onSuccess: () =>
+      queryClient.invalidateQueries({ queryKey: getUserAccessKeysQuery(IAMUserName, IAMClient).queryKey }),
+  });
 
   const currentAccount = useCurrentAccount();
   const handleClose = () => {

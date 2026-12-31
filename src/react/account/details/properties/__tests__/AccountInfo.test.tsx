@@ -8,6 +8,7 @@ import {
   renderWithCustomRoute,
   zenkoUITestConfig,
   mockShellHooks,
+  queryClient,
 } from '../../../../utils/testUtil';
 import AccountInfo from '../AccountInfo';
 import { rest } from 'msw';
@@ -117,6 +118,7 @@ describe('AccountInfo', () => {
       }),
     );
 
+    const refetchQueries = jest.spyOn(queryClient, 'refetchQueries');
     renderWithCustomRoute(
       <Routes>
         <Route path="/" element={<AccountInfo account={account1} />}></Route>
@@ -137,6 +139,8 @@ describe('AccountInfo', () => {
       }).toString();
       return expect(mockedRequestSearchParamsInterceptor).toHaveBeenCalledWith(params);
     });
+    await waitFor(() => expect(refetchQueries).toHaveBeenCalledWith({ queryKey: ['WebIdentityRoles'] }));
+    refetchQueries.mockRestore();
   });
 
   it('should display an error message when attempting to delete if there is a bucket attached to the account', async () => {

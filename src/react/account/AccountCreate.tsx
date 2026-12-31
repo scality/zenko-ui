@@ -78,7 +78,7 @@ function AccountCreate() {
               setRole({
                 roleArn: `arn:aws:iam::${data.id}:role/scality-internal/storage-manager-role`,
               });
-              queryClient.invalidateQueries(['WebIdentityRoles']);
+              queryClient.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
               basenameRelativeNavigate(`/accounts/${data.userName ?? name}`);
             },
           });
