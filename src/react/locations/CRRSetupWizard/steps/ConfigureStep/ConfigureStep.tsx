@@ -11,6 +11,7 @@ import type { ProblemCode } from '../../api/types';
 import { useCRRConfigurationVerifyMutation } from '../../hooks/useCRRConfigurationVerifyMutation';
 import { useDestinationBucketsQuery } from '../../hooks/useDestinationBucketsQuery';
 import { useResolveEndpointMutation } from '../../hooks/useResolveEndpointMutation';
+import { toAccountBuckets } from './BucketChoiceFields';
 import { DestinationAccountSection, type ResolveStatus } from './DestinationAccountSection';
 import { DestinationConnectionSection } from './DestinationConnectionSection';
 import { ReplicationSection } from './ReplicationSection';
@@ -125,12 +126,12 @@ export const ConfigureStep = () => {
   const destinationBucketChoices = useMemo(() => {
     if (!reusedDestinationAccount) return null;
     const buckets = destinationBuckets.data ?? [];
-    return {
-      names: buckets.map((bucket) => bucket.name),
-      unlockedNames: buckets.filter((bucket) => bucket.objectLockEnabled === false).map((bucket) => bucket.name),
-      isLoading: destinationBuckets.isLoading,
-      isError: destinationBuckets.isError,
-    };
+    return toAccountBuckets(
+      // react-query 3 has no paused fetch: its loading state is the pending one.
+      { isPending: destinationBuckets.isLoading, isError: destinationBuckets.isError },
+      buckets.map((bucket) => bucket.name),
+      buckets.filter((bucket) => bucket.objectLockEnabled === false).map((bucket) => bucket.name),
+    );
   }, [reusedDestinationAccount, destinationBuckets.data, destinationBuckets.isLoading, destinationBuckets.isError]);
   const canContinue = isValid && isConnected && resolveStatus === 'resolvable';
 

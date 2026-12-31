@@ -4,6 +4,7 @@ import type { StorageClassSelectorProps } from '@scality/data-browser-library';
 import type { LocationInfo } from '../../next-architecture/adapters/accounts-locations/ILocationsAdapter';
 import { useLocationsAndEndpoints } from '../../next-architecture/domain/business/accounts';
 import { useLocationsEndpointsAdapter } from '../../next-architecture/ui/LocationsEndpointsAdapterProvider';
+import { isAwaitingData } from '../../utils/queryStatus';
 import { getLocationTypeShort, isCRRLocation, isHdclientV2, isReplicationTarget } from '../../utils/storageOptions';
 
 const locationFilter: Record<string, (l: LocationInfo) => boolean> = {
@@ -19,7 +20,7 @@ export function StorageClassSelector({ value, onChange, context }: StorageClassS
     locationsEndpointsAdapter: adapter,
   });
 
-  if (status === 'loading') {
+  if (isAwaitingData(status)) {
     return <Loader size="small" />;
   }
 

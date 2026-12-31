@@ -3,7 +3,7 @@ import { rest } from 'msw';
 import { setupServer } from 'msw/node';
 import { VEEAM_XML_PREFIX } from '../react/ISV/constants';
 import { GET_COMMVAULT_POLICY, GET_RUBRIK_POLICY, GET_VEEAM_POLICY } from '../react/ISV/utils/ISVPolicy';
-import { NewWrapper, TEST_API_BASE_URL } from '../react/utils/testUtil';
+import { NewWrapper, queryClient, TEST_API_BASE_URL } from '../react/utils/testUtil';
 import { INSTANCE_ID } from './mock/managementClientMSWHandlers';
 import {
   useAddCertificateToZenkoConfigurationMutation,
@@ -19,6 +19,17 @@ import {
   useToggleTLSVerificationMutation,
   useWaitForRunningConfigurationVersionToBeUpdated,
 } from './mutations';
+
+// TanStack Query v5 hands mutation results to observers on a zero-delay timer.
+const usesFakeTimers = () => 'clock' in setTimeout || jest.isMockFunction(setTimeout);
+const flushQueryNotifications = () =>
+  act(async () => {
+    if (usesFakeTimers()) {
+      jest.advanceTimersByTime(0);
+    } else {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    }
+  });
 
 //Subject Under Testing
 const SUT = jest.fn();
@@ -899,6 +910,7 @@ describe('mutations', () => {
       });
 
       expect(error).toBeDefined();
+      await flushQueryNotifications();
       expect(result.current.isError).toBe(true);
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
@@ -1182,6 +1194,7 @@ describe('mutations', () => {
       await advanceFakeTimersUntilSettled(mutationPromise);
 
       expect(error).toBeDefined();
+      await flushQueryNotifications();
       expect(result.current.isError).toBe(true);
       expect(String(error)).toContain('has not progressed');
       expect(Date.now() - start).toBeGreaterThanOrEqual(300_000);
@@ -1283,6 +1296,7 @@ describe('mutations', () => {
       await advanceFakeTimersUntilSettled(mutationPromise);
 
       expect(error).toBeDefined();
+      await flushQueryNotifications();
       expect(result.current.isError).toBe(true);
       expect(String(error)).toContain('has not progressed');
     });
@@ -1315,6 +1329,7 @@ describe('mutations', () => {
       await advanceFakeTimersUntilSettled(mutationPromise);
 
       expect(error).toBeDefined();
+      await flushQueryNotifications();
       expect(result.current.isError).toBe(true);
       expect(String(error)).toContain('has not progressed');
     });
@@ -1680,11 +1695,10 @@ describe('mutations', () => {
       };
 
       mockQueryClient = {
-        fetchQuery: jest.fn(),
+        fetchQuery: jest.spyOn(queryClient, 'fetchQuery'),
       };
 
       jest.spyOn(require('../react/IAMProvider'), 'useIAMClient').mockReturnValue(mockIAMClient);
-      jest.spyOn(require('react-query'), 'useQueryClient').mockReturnValue(mockQueryClient);
     });
 
     afterEach(() => {
