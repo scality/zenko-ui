@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from '@testing-library/react';
-import { createQueryWrapper } from '../../utils/testQueryClient';
+import { createQueryWrapper, createTestQueryClient } from '../../utils/testQueryClient';
 import { useInstanceStatusQuery } from '../instanceStatusQuery';
 
 const mockHandleClientError = jest.fn();
@@ -34,6 +34,36 @@ describe('useInstanceStatusQuery', () => {
     rerender();
     expect(mockHandleClientError).toHaveBeenCalledTimes(1);
     expect(mockHandleClientError).toHaveBeenCalledWith(error);
+  });
+
+  it('reports each failed fetch once, even to a component that mounts while the failure is cached', async () => {
+    mockGetLatestInstanceStatus.mockImplementation(() => Promise.reject(new Error('status unavailable')));
+    const wrapper = createQueryWrapper(createTestQueryClient());
+
+    const first = renderHook(() => useInstanceStatusQuery(), { wrapper });
+    await waitFor(() => expect(first.result.current.isError).toBe(true));
+    const second = renderHook(() => useInstanceStatusQuery(), { wrapper });
+    await waitFor(() => expect(second.result.current.isError).toBe(true));
+    await waitFor(() => expect(second.result.current.isFetching).toBe(false));
+
+    expect(mockHandleClientError).toHaveBeenCalledTimes(mockGetLatestInstanceStatus.mock.calls.length);
+  });
+
+  it('logs a failure the error handler rethrows instead of dropping it', async () => {
+    const error = Object.assign(new Error('Internal Server Error'), { status: 500 });
+    mockHandleClientError.mockImplementation((e) => {
+      throw e;
+    });
+    mockGetLatestInstanceStatus.mockRejectedValue(error);
+    const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      const { result } = renderHook(() => useInstanceStatusQuery(), { wrapper: createQueryWrapper() });
+      await waitFor(() => expect(result.current.isError).toBe(true));
+      expect(consoleError).toHaveBeenCalledWith(error);
+    } finally {
+      consoleError.mockRestore();
+    }
   });
 
   it('keeps rendering when the error handler rethrows a failure it does not handle', async () => {

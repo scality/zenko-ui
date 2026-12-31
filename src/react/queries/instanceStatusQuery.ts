@@ -11,6 +11,9 @@ import { useInstanceId } from '../next-architecture/ui/AuthProvider';
 
 export const INSTANCE_STATUS_QUERY_KEY = 'instanceStatus';
 
+/** Module-level so it spans consumers: every consumer of the cached query receives the same error object. */
+const reportedErrors = new WeakSet<object>();
+
 type InstanceStatusQueryOptions = {
   refetchInterval?: number | false;
   enabled?: boolean;
@@ -48,14 +51,22 @@ export const useInstanceStatusQuery = (options?: InstanceStatusQueryOptions) => 
   });
 
   useEffect(() => {
-    if (!query.error) {
+    const { error } = query;
+    if (!error) {
       return;
     }
+    if (typeof error === 'object') {
+      if (reportedErrors.has(error)) {
+        return;
+      }
+      reportedErrors.add(error);
+    }
     try {
-      onErrorRef.current(query.error);
-    } catch {
+      onErrorRef.current(error);
+    } catch (e) {
       // The client error handler rethrows what it does not handle; thrown from an effect, that would reach the
       // app-wide error boundary. The failure stays on the query's status, which the callers display.
+      console.error(e);
     }
   }, [query.error]);
 
