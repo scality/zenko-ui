@@ -130,6 +130,15 @@ describe('UpdateAccountPolicy', () => {
     const policyARNElement = screen.getByText(policyArn);
     expect(policyARNElement).not.toBeEmptyDOMElement();
   });
+  it('fills the policy document with the formatted default version', async () => {
+    renderWithRouterMatch(<UpdateAccountPolicy />, {
+      path: '/accounts/:accountName/policies/:policyArn/:defaultVersionId/update-policy',
+      route: `/accounts/scality}/policies/${encodeURIComponent(policyArn)}/${defaultVersionId}/update-policy`,
+    });
+    await waitForElementToBeRemoved(() => [...screen.queryAllByText(/Loading/i)], { timeout: 8000 });
+
+    expect(await screen.findByText(/"s3:ListAllMyBuckets"/)).toBeInTheDocument();
+  });
   it('should have save button disabled and cancel button enabled at first', async () => {
     const policyArn = 'arn:aws:iam::137489910101:policy/custom-policy';
     renderWithRouterMatch(<UpdateAccountPolicy />, {

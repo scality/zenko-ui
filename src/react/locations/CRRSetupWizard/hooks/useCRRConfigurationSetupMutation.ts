@@ -18,7 +18,8 @@ export const useCRRConfigurationSetupMutation = () => {
   // intentional abort gesture.
   const abortRef = useRef<AbortController | null>(null);
 
-  const { data: events = [] } = useQuery<SetupEvent[]>(EVENTS_QUERY_KEY, {
+  const { data: events = [] } = useQuery<SetupEvent[]>({
+    queryKey: EVENTS_QUERY_KEY,
     enabled: false,
     initialData: [],
     staleTime: Number.POSITIVE_INFINITY,

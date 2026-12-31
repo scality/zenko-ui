@@ -1,5 +1,5 @@
 import { useBasenameRelativeNavigate } from '@scality/module-federation';
-import type { MouseEvent } from 'react';
+import { type MouseEvent, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useMutation, useQuery, useQueryClient } from 'react-query';
 import { useParams } from 'react-router';
@@ -48,20 +48,22 @@ const UpdateAccountPolicy = () => {
   const isReadOnly = policyPath === 'scality-internal/' || !isLatestVersionTheDefaultOne;
 
   const queryClient = useQueryClient();
-  const { data: policyResult, status } = useQuery({
-    ...getPolicyQuery(policyArn, defaultVersionId, IAMClient),
-    onSuccess: (data) => {
-      const formattedDocument = JSON.stringify(
-        JSON.parse(decodeURIComponent(data?.PolicyVersion?.Document ?? '')),
-        null,
-        2,
-      );
-      setValue('policyDocument', formattedDocument);
-    },
-  });
+  const { data: policyResult, status } = useQuery(getPolicyQuery(policyArn, defaultVersionId, IAMClient));
 
-  const updatePolicyMutation = useMutation(
-    async ({ policyDocument }: { policyDocument: string }) => {
+  useEffect(() => {
+    if (!policyResult) {
+      return;
+    }
+    const formattedDocument = JSON.stringify(
+      JSON.parse(decodeURIComponent(policyResult.PolicyVersion?.Document ?? '')),
+      null,
+      2,
+    );
+    setValue('policyDocument', formattedDocument);
+  }, [policyResult, setValue]);
+
+  const updatePolicyMutation = useMutation({
+    mutationFn: async ({ policyDocument }: { policyDocument: string }) => {
       if (policyVersions?.Versions?.length === 5) {
         await IAMClient.deletePolicyVersion(
           policyArn,
@@ -70,19 +72,19 @@ const UpdateAccountPolicy = () => {
       }
       return IAMClient.createPolicyVersion(policyArn, policyDocument);
     },
-    {
-      onSuccess: () => {
-        queryClient.refetchQueries(getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient));
-        queryClient.refetchQueries(getListPolicyVersionsQuery(policyArn, IAMClient));
-        navigate(`/accounts/${account?.Name}/policies`);
-      },
-      onError: (error) =>
-        setError('policyDocument', {
-          type: 'custom',
-          message: `Update policy error: ${error}`,
-        }),
+    onSuccess: () => {
+      queryClient.refetchQueries({
+        queryKey: getListPoliciesQuery(notFalsyTypeGuard(account).Name, IAMClient).queryKey,
+      });
+      queryClient.refetchQueries({ queryKey: getListPolicyVersionsQuery(policyArn, IAMClient).queryKey });
+      navigate(`/accounts/${account?.Name}/policies`);
     },
-  );
+    onError: (error) =>
+      setError('policyDocument', {
+        type: 'custom',
+        message: `Update policy error: ${error}`,
+      }),
+  });
 
   const onSubmit = (data: FormValues) => {
     const policyDocument = data.policyDocument;

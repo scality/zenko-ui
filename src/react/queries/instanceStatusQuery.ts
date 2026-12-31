@@ -1,6 +1,6 @@
 import { useShellHooks } from '@scality/module-federation';
-import { useMemo } from 'react';
 import { useQuery } from 'react-query';
+import { useEffect, useMemo, useRef } from 'react';
 import type { InlineResponse200 } from '../../js/managementClient/api';
 import type { ApiError } from '../../types/actions';
 import type { BucketList, Capabilities } from '../../types/stats';
@@ -10,6 +10,9 @@ import { useManagementClient } from '../ManagementProvider';
 import { useInstanceId } from '../next-architecture/ui/AuthProvider';
 
 export const INSTANCE_STATUS_QUERY_KEY = 'instanceStatus';
+
+/** Module-level so it spans consumers: every consumer of the cached query receives the same error object. */
+const reportedErrors = new WeakSet<object>();
 
 type InstanceStatusQueryOptions = {
   refetchInterval?: number | false;
@@ -28,14 +31,16 @@ export const useInstanceStatusQuery = (options?: InstanceStatusQueryOptions) => 
   const { getToken } = useAuth();
   const { handleClientError } = useErrorHandler();
 
-  return useQuery<InlineResponse200, ApiError>({
+  const onErrorRef = useRef(options?.onError ?? handleClientError);
+  onErrorRef.current = options?.onError ?? handleClientError;
+
+  const query = useQuery<InlineResponse200, ApiError>({
     queryKey: [INSTANCE_STATUS_QUERY_KEY, instanceId],
     queryFn: async () => {
       const client = notFalsyTypeGuard(managementClient);
       client.setToken(await getToken());
       return client.getLatestInstanceStatus(instanceId);
     },
-    onError: options?.onError ?? handleClientError,
     refetchOnMount: false,
     refetchOnWindowFocus: false,
     // When polling is enabled (refetchInterval set), use staleTime: 0 to force fresh data
@@ -44,6 +49,28 @@ export const useInstanceStatusQuery = (options?: InstanceStatusQueryOptions) => 
     refetchInterval: options?.refetchInterval,
     enabled: options?.enabled,
   });
+
+  useEffect(() => {
+    const { error } = query;
+    if (!error) {
+      return;
+    }
+    if (typeof error === 'object') {
+      if (reportedErrors.has(error)) {
+        return;
+      }
+      reportedErrors.add(error);
+    }
+    try {
+      onErrorRef.current(error);
+    } catch (e) {
+      // The client error handler rethrows what it does not handle; thrown from an effect, that would reach the
+      // app-wide error boundary. The failure stays on the query's status, which the callers display.
+      console.error(e);
+    }
+  }, [query.error]);
+
+  return query;
 };
 
 /**

@@ -14,7 +14,7 @@ export const useRefreshConfigurationMutation = () => {
 
   return useMutation({
     mutationFn: () => {
-      queryClient.invalidateQueries(['WebIdentityRoles']);
+      queryClient.invalidateQueries({ queryKey: ['WebIdentityRoles'] });
       return refetchLocationsEndpointsMutation.mutateAsync();
     },
   });

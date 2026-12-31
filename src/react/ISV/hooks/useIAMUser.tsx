@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { useMutation, useQuery } from 'react-query';
 import { useAssumeRoleQuery } from '../../DataServiceRoleProvider';
 import { useIAMClient } from '../../IAMProvider';
@@ -32,10 +33,15 @@ export const useIAMUser = ({ IAMUserName, onIAMUsersLoaded, onShouldGenerateKey 
         return { shouldGenerateKey: true, activeKeys: [] };
       }
     },
-    onSuccess: (data) => {
-      onShouldGenerateKey?.(data.shouldGenerateKey);
-    },
   });
+
+  const onShouldGenerateKeyRef = useRef(onShouldGenerateKey);
+  onShouldGenerateKeyRef.current = onShouldGenerateKey;
+  useEffect(() => {
+    if (accessKeysData) {
+      onShouldGenerateKeyRef.current?.(accessKeysData.shouldGenerateKey);
+    }
+  }, [accessKeysData]);
 
   const mutation = useMutation({
     mutationFn: async (roleArn: string) => {
