@@ -1,6 +1,6 @@
 import { type ChainedMutationsResult, useChainedMutations } from '@scality/react-chained-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { Wrapper } from '../../../utils/testUtil';
+import { queryClient, Wrapper } from '../../../utils/testUtil';
 import { VeeamVBRPlatform } from '../../platforms/veeam-vbr';
 import ISVApplyActions from '../ISVApplyActions';
 
@@ -117,6 +117,35 @@ describe('ISVApplyActions', () => {
       </Wrapper>,
     );
     expect(screen.getByText(`Configure ARTESCA for ${mockProps.platform.name}`)).toBeInTheDocument();
+  });
+
+  it('refreshes the account list when the user continues', () => {
+    const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
+    render(
+      <Wrapper>
+        <ISVApplyActions {...mockProps} />
+      </Wrapper>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Continue' }));
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['WebIdentityRoles'] });
+    invalidateQueries.mockRestore();
+  });
+
+  it('refreshes the account list when the user exits after a failure', () => {
+    mockUseChainedMutations.mockReturnValue(createMockChainedMutations({ hasError: true }));
+    const invalidateQueries = jest.spyOn(queryClient, 'invalidateQueries');
+    render(
+      <Wrapper>
+        <ISVApplyActions {...mockProps} />
+      </Wrapper>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Exit' }));
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['WebIdentityRoles'] });
+    invalidateQueries.mockRestore();
   });
 
   it('shows success state when all steps complete successfully', () => {
